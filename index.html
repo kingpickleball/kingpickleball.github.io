@@ -169,8 +169,9 @@ details li{margin-bottom:6px}
     <details><summary>How ratings work</summary><ul>
       <li>Everyone starts at 1000. Each team's strength is the average of its two players.</li>
       <li>An even match is worth 16 points to each player.</li>
-      <li>Upsets pay big. If a weaker team beats a stronger one, they gain a lot. If the favorites win, they gain only a little.</li>
-      <li>Your partner matters. If you win alongside a stronger partner, you get a smaller share of the points. If you win while carrying a weaker partner, you get a bigger share. Losses split the same way, so the stronger player drops more.</li>
+      <li>Upsets pay big. The bigger the underdog, the more points they win. If the favorites win, they gain only a little.</li>
+      <li>Losing as the favorite costs more. If you were expected to win and lose, you drop more than 16. Losing as the underdog costs only a little.</li>
+      <li>Partners share equally. Both players on a team gain or lose the same points, based on how the two teams compare.</li>
       <li>Win streaks pay more. Each win in a row adds 10% to your next win's points, up to +50%. One loss resets the streak.</li>
     </ul></details>
   </section>
@@ -193,7 +194,6 @@ const av=(id,cls='')=>{const p=players.find(x=>x.id===id);const n=p?.name||'?';c
   let h=0;for(const ch of String(id))h=(h*31+ch.charCodeAt(0))>>>0;
   return p?.avatar?`<span class="av ${cls}"><img src="${esc(p.avatar)}" alt="" loading="lazy"></span>`:`<span class="av ${cls}" style="background:hsl(${HUES[h%HUES.length]} 55% 42%)">${esc(ini)}</span>`};
 const name=id=>players.find(p=>p.id===id)?.name||'Removed player';
-const share=(me,mate)=>Math.min(0.7,Math.max(0.3,0.5+(me-mate)/1600));
 
 function apply(st,w,l){
   const g=id=>st[id]||(st[id]={r:START,w:0,l:0,s:0,best:0});
@@ -201,26 +201,23 @@ function apply(st,w,l){
   const tw=(a.r+b.r)/2,tl=(c.r+d.r)/2,ew=1/(1+10**((tl-tw)/400));
   const gain=K*(1-ew),loss=K*(1-ew);
   const dl={},bd={};
-  w.forEach((id,i)=>{const me=g(id),mate=g(w[1-i]),sh=2*gain*share(me.r,mate.r),sn=Math.min(me.s,STREAK_CAP),mult=1+STREAK_STEP*sn;
-    dl[id]=sh*mult;bd[id]={win:true,base:gain,partner:sh-gain,streak:sh*(mult-1),sn,streakRun:me.s+1,me:me.r,mate:mate.r,mateId:w[1-i]}});
-  l.forEach((id,i)=>{const me=g(id),mate=g(l[1-i]),sh=2*loss*share(me.r,mate.r);
-    dl[id]=-sh;bd[id]={win:false,base:-loss,partner:-(sh-loss),streak:0,sn:0,lost:me.s,me:me.r,mate:mate.r,mateId:l[1-i]}});
+  w.forEach((id,i)=>{const me=g(id),sn=Math.min(me.s,STREAK_CAP),mult=1+STREAK_STEP*sn;
+    dl[id]=gain*mult;bd[id]={win:true,base:gain,streak:gain*(mult-1),sn,streakRun:me.s+1,mateId:w[1-i]}});
+  l.forEach((id,i)=>{const me=g(id);
+    dl[id]=-loss;bd[id]={win:false,base:-loss,streak:0,sn:0,lost:me.s,mateId:l[1-i]}});
   dl._={bd,tw,tl,ew,w,l};
   for(const id of w){const p=g(id);p.r+=dl[id];p.w++;p.s++;p.best=Math.max(p.best,p.s)}
   for(const id of l){const p=g(id);p.r+=dl[id];p.l++;p.s=0}
   return dl;
 }
 function why(dl,id){
-  const b=dl._.bd[id],{ew,w,l}=dl._,mate=esc(name(b.mateId));
+  const b=dl._.bd[id],{ew,w,l}=dl._;
   const team=ids=>ids.map(x=>esc(name(x))).join(' & ');
   const mine=b.win?team(w):team(l),them=b.win?team(l):team(w);
   const L=[];
   if(Math.abs(ew-0.5)<0.03)L.push([b.base,`Base: your team (${mine}) was evenly matched with ${them}, so it's the standard ${K/2} points.`]);
   else if(b.win)L.push([b.base,ew>=0.5?`Base: your team (${mine}) was favored to beat ${them}, so the win pays less than the ${K/2} for an even match.`:`Base: your team (${mine}) was the underdog against ${them}, so the upset pays more than the ${K/2} for an even match.`]);
   else L.push([b.base,ew>=0.5?`Base: your team (${mine}) was the underdog against ${them}, so the loss costs less than the ${K/2} for an even match.`:`Base: your team (${mine}) was favored over ${them}, so the loss costs more than the ${K/2} for an even match.`]);
-  if(Math.abs(b.partner)>=0.5)L.push([b.partner,b.win
-    ?(b.partner<0?`Partner: ${mate} is rated above you, so you get a smaller share.`:`Partner: you're rated above ${mate}, so you get a bigger share.`)
-    :(b.partner<0?`Partner: you're rated above ${mate}, so you take more of the loss.`:`Partner: ${mate} is rated above you, so you take less of the loss.`)]);
   if(b.win&&b.sn>0)L.push([b.streak,`Streak: this is ${b.streakRun} wins in a row, so you get +${b.sn*10}% on this win.`]);
   if(!b.win&&b.lost>=2)L.push([0,`Streak: your ${b.lost}-game win streak ends here.`]);
   return `<div class="why"><b>${esc(name(id))} <span class="num ${dl[id]>=0?'up':'down'}">${fmt(dl[id])}</span></b><ul>`+
@@ -325,7 +322,7 @@ function renderPick(){
       <div class="pct"><span>${nmz(w)} ${pctf(e)}</span><span>${nmz(l)} ${pctf(1-e)}</span></div>
       <p class="note" style="margin:4px 0 0">${Math.abs(e-.5)<.03?'An even matchup.':e<.5?'An upset! The underdogs won.':'The favorites won.'}</p></div>`}
   else $('odds').innerHTML='';
-  $('bd').innerHTML=dl._?`<h3>Points breakdown</h3><p class="note">An even match is worth ${K/2} points. Upsets, partners and streaks change it from there.</p>`+[...w,...l].map(id=>why(dl,id)).join(''):'';
+  $('bd').innerHTML=dl._?`<h3>Points breakdown</h3><p class="note">An even match is worth ${K/2} points. Upsets and streaks change it from there. Both partners get the same base points.</p>`+[...w,...l].map(id=>why(dl,id)).join(''):'';
   $('save').disabled=!(w.length===2&&l.length===2)||saving||!db;
 }
 function renderGames(){
