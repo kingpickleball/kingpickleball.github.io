@@ -38,7 +38,6 @@ nav button{flex:1 0 auto;padding:0 10px;min-height:44px;border:0;border-radius:1
 nav button[aria-selected=true]{background:var(--ball);color:#1b2400}
 .tab[hidden]{display:none}
 h1{margin:0;font-size:clamp(34px,6vw,52px);line-height:1.05;font-weight:800;position:relative;z-index:1}
-header p{margin:4px 0 0;opacity:.85;position:relative;z-index:1}
 main{max-width:760px;margin:0 auto;padding:16px max(4vw,12px,env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) max(4vw,12px,env(safe-area-inset-left));display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 #st:empty{display:none}
 section{background:var(--card);border-radius:14px;padding:18px clamp(14px,2.5vw,24px);box-shadow:0 1px 0 var(--line),0 8px 24px rgba(10,30,60,.08)}
@@ -136,7 +135,7 @@ details li{margin-bottom:6px}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 </head>
 <body>
-<header><h1>Pickleball ladder</h1><p>Doubles games, individual ratings. Log a game and the board updates for everyone.</p></header>
+<header><h1>Pickleball ladder</h1></header>
 <nav role="tablist" aria-label="Sections">
   <button role="tab" data-tab="log" aria-selected="true">Log game</button>
   <button role="tab" data-tab="rankings" aria-selected="false">Rankings</button>
