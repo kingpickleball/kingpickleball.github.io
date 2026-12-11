@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pickleball ladder</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Pickleball">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1d4f8c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: upbeat club scoreboard, quick to read on a phone between games.
+IDEA: the ladder board pinned up at the courts, painted in court blue with white lines.
+PICTURE: the leaderboard itself, big ratings in condensed numerals, a yellow ball marking the leader.
+COLOUR and TYPE: court blue ground, white lines, optic-yellow accent; Barlow Condensed numbers, Barlow text.
+LAYOUT: board first, then the logger, then recent games; two columns above 900px, one stack on phones.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#eef3f8,#0b1624);--court:light-dark(#1d4f8c,#163e6e);--court2:light-dark(#2a64a8,#1d4f8c);
+--card:light-dark(#ffffff,#122236);--ink:light-dark(#0f1d2e,#e8eef6);--mute:light-dark(#5a6b80,#93a4b8);
+--line:light-dark(#d6e0ea,#22364f);--ball:#d7ef3a;--up:light-dark(#137a43,#5fd48f);--down:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Barlow Condensed",Barlow,sans-serif}
+header{background:var(--court);color:#fff;padding:calc(18px + env(safe-area-inset-top)) max(5vw,16px,env(safe-area-inset-right)) 26px max(5vw,16px,env(safe-area-inset-left));position:relative;overflow:hidden}
+header::after{content:"";position:absolute;left:0;right:0;bottom:10px;height:3px;background:rgba(255,255,255,.85)}
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:var(--court);z-index:6}
+nav{position:sticky;top:env(safe-area-inset-top);overflow-x:auto;z-index:5;background:var(--court);display:flex;gap:6px;padding:8px max(4vw,12px) 10px;box-shadow:0 4px 14px rgba(10,30,60,.18)}
+nav button{flex:1 0 auto;padding:0 10px;min-height:44px;border:0;border-radius:10px;background:rgba(255,255,255,.12);color:#fff;font:700 17px "Barlow Condensed",Barlow,sans-serif;letter-spacing:.01em;cursor:pointer}
+nav button[aria-selected=true]{background:var(--ball);color:#1b2400}
+.tab[hidden]{display:none}
+h1{margin:0;font-size:clamp(34px,6vw,52px);line-height:1.05;font-weight:800;position:relative;z-index:1}
+header p{margin:4px 0 0;opacity:.85;position:relative;z-index:1}
+main{max-width:760px;margin:0 auto;padding:16px max(4vw,12px,env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) max(4vw,12px,env(safe-area-inset-left));display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+#st:empty{display:none}
+section{background:var(--card);border-radius:14px;padding:18px clamp(14px,2.5vw,24px);box-shadow:0 1px 0 var(--line),0 8px 24px rgba(10,30,60,.08)}
+h2{margin:0 0 12px;font-size:28px;line-height:1.05;font-weight:700}
+.note{color:var(--mute);font-size:14px;margin:0 0 10px}
+.status{font-size:14px;color:var(--mute);min-height:1.2em}
+.row{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 4px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.rk{font:700 22px "Barlow Condensed",sans-serif;color:var(--mute);text-align:center}
+.lead .rk{color:transparent;background:radial-gradient(circle at 35% 35%,#f3ff9a,var(--ball) 55%,#a9bf1c);border-radius:50%;width:30px;height:30px;justify-self:center}
+.nm{font-weight:600;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sub{font-size:13px;color:var(--mute)}
+.rt{font:800 32px/1 "Barlow Condensed",sans-serif;text-align:right;font-variant-numeric:tabular-nums}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:1px 7px;border-radius:99px;background:var(--ball);color:#1b2400;margin-left:6px;vertical-align:2px}
+.chip.new{background:var(--line);color:var(--ink)}
+.up{color:var(--up)}.down{color:var(--down)}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.pick button{min-height:44px;padding:8px 14px;border-radius:99px;border:2px solid var(--line);background:transparent;color:var(--ink);font:600 16px Barlow,sans-serif;cursor:pointer}
+.pick button.w{background:var(--court2);border-color:var(--court2);color:#fff}
+.pick button.l{background:transparent;border-color:var(--down);color:var(--down)}
+.teams{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:12px}
+.team{border:2px dashed var(--line);border-radius:12px;padding:10px;min-height:86px}
+.team b{display:block;font:700 18px "Barlow Condensed",sans-serif;margin-bottom:4px}
+.team div{display:flex;justify-content:space-between;gap:6px;font-size:15px}
+.team .num{font-weight:700;white-space:nowrap}
+button.go,button.sec{min-height:44px;border-radius:10px;font:700 17px Barlow,sans-serif;padding:0 18px;cursor:pointer;border:0}
+button.go{background:var(--ball);color:#1b2400}button.go:disabled{opacity:.45;cursor:not-allowed}
+button.sec{background:transparent;border:2px solid var(--line);color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
+.add{display:flex;gap:8px;margin-top:6px}
+.add input{flex:1;min-height:44px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);font:16px Barlow,sans-serif;padding:0 12px}
+.game{padding:10px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
+.game:first-of-type{border-top:0}
+.game .who{font-size:15px}.game .who span{white-space:nowrap}
+.game .when{font-size:13px;color:var(--mute)}
+.del{background:none;border:0;color:var(--mute);font:600 13px Barlow,sans-serif;cursor:pointer;min-height:44px;padding:0 4px}
+.del.arm{color:var(--down)}
+#bd h3{font:700 20px "Barlow Condensed",sans-serif;margin:18px 0 6px}
+.why{border-top:1px solid var(--line);padding:8px 0}.why b{display:flex;justify-content:space-between;gap:8px}
+.why ul{list-style:none;margin:4px 0 0;padding:0;font-size:14px;color:var(--mute)}
+.why li{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:6px;margin:3px 0}
+.why li .num{font-weight:700;text-align:right;white-space:nowrap}
+.gwhy{font-size:14px;margin:4px 0}.gwhy summary{min-height:32px;color:var(--court2)}
+.row[role=button]{cursor:pointer}.row[role=button]:hover{background:color-mix(in srgb,var(--line) 40%,transparent)}
+.back{background:none;border:0;color:var(--court2);font:700 17px Barlow,sans-serif;min-height:44px;padding:0;cursor:pointer}
+.ph{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}.ph h2{margin:0}
+.big{font:800 56px/1 "Barlow Condensed",sans-serif}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:14px 0}
+.stats div{background:color-mix(in srgb,var(--line) 45%,transparent);border-radius:10px;padding:8px 10px}
+.stats b{display:block;font:800 26px/1.1 "Barlow Condensed",sans-serif}.stats span{font-size:13px;color:var(--mute)}
+.chart{position:relative;height:170px;margin:6px 0 2px}.chart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.axis{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+h3{font:700 20px "Barlow Condensed",sans-serif;margin:18px 0 6px}
+table.rec{width:100%;border-collapse:collapse;font-size:15px}table.rec td,table.rec th{padding:7px 4px;border-top:1px solid var(--line);text-align:left}
+table.rec th{font-size:13px;color:var(--mute);font-weight:600;border-top:0}table.rec td.n,table.rec th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0}.tag{border-radius:10px;padding:6px 10px;font-size:14px;background:color-mix(in srgb,var(--line) 45%,transparent)}
+.tag b{display:block;font-size:12px;color:var(--mute);font-weight:600}
+.split{border:2px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}.split.best{border-color:var(--ball)}
+.split .vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;font-weight:600}
+.split .vs span:nth-child(2){color:var(--mute);font-size:13px}.split .vs span:last-child{text-align:right}
+.bar{display:flex;height:10px;border-radius:99px;overflow:hidden;margin:8px 0}.bar i{background:var(--court2)}.bar i+i{background:var(--down)}
+.pct{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.split .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.split .acts button{flex:1 1 140px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);font:600 15px Barlow,sans-serif;cursor:pointer}
+.pw{grid-column:1/-1;margin-top:4px}.pw label{font-size:14px;font-weight:600}.pw .add{margin-top:4px;flex-wrap:wrap}.pw .add input{flex:1 1 140px}
+.fairsum{font:700 22px "Barlow Condensed",sans-serif;min-height:44px;display:flex;align-items:center;cursor:pointer}
+#tab-fair details{margin:0}
+.fairsum{list-style:none}.fairsum::-webkit-details-marker{display:none}.fairsum::after{content:"+";margin-left:auto;font-size:28px;color:var(--court2)}#fair[open] .fairsum::after{content:"−"}
+.rtw{text-align:right}.mv{display:block;font:700 14px Barlow,sans-serif;white-space:nowrap;color:var(--mute)}
+.mv.up{color:var(--up)}.mv.down{color:var(--down)}
+.rkmv{display:block;font:700 12px Barlow,sans-serif;margin-top:2px}.lead .rkmv{color:inherit}
+.rk{line-height:1.1}
+.bdg{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.bdg span{font-size:11px;font-weight:600;padding:1px 7px;border-radius:99px;border:1.5px solid var(--court2);color:var(--court2)}.bdg .more{border-color:var(--line);color:var(--mute)}
+.row.inact{opacity:.5}.inh{margin-top:20px}.inh .sub{font-family:Barlow,sans-serif;font-weight:400}
+.blist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.badge{border:2px solid var(--ball);border-radius:12px;padding:8px 10px;background:color-mix(in srgb,var(--ball) 12%,transparent)}
+.badge b{display:block;font:700 18px "Barlow Condensed",sans-serif}.badge span{display:block;font-size:13px}.badge i{display:block;font-size:12px;color:var(--mute);font-style:normal;margin-top:2px}
+.blist.locked .badge{border-color:var(--line);background:transparent;opacity:.65}
+.day{border-top:1px solid var(--line);padding:12px 0}.day:first-child{border-top:0;padding-top:0}
+.dh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.dh h3{margin:0 0 6px}
+.recap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:6px 0 10px;font-size:15px}.recap dt{color:var(--mute);font-size:14px}.recap dd{margin:0}
+.oddsbox{margin:0 0 12px}.oddsbox b{font-size:15px}
+.av{flex:none;width:40px;height:40px;border-radius:50%;display:inline-grid;place-items:center;overflow:hidden;color:#fff;font:700 15px Barlow,sans-serif;background:var(--line)}
+.av img{width:100%;height:100%;object-fit:cover;display:block}.av.sm{width:26px;height:26px;font-size:11px;margin:-4px 8px -4px -6px;vertical-align:middle}.av.lg{width:72px;height:72px;font-size:26px}
+.pick button{display:inline-flex;align-items:center}
+.who2{display:flex;align-items:center;gap:10px}.who2>div{min-width:0}
+.photo{display:inline-block;margin-top:4px;color:var(--court2);font-weight:600;font-size:14px;cursor:pointer;min-height:32px;line-height:32px}
+.sn{display:grid;grid-template-columns:minmax(0,1fr);max-width:320px;gap:8px;margin:0 0 12px}.sn input{min-height:44px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);font:16px Barlow,sans-serif;padding:0 12px}
+.gx{margin:4px 0;font-size:15px}.gx b{margin-right:8px}.gx span{color:var(--mute)}
+.lnk{background:none;border:0;padding:0;min-height:32px;color:var(--court2);font:600 14px Barlow,sans-serif;cursor:pointer}
+.ed{margin:6px 0}
+details{margin-top:8px;font-size:15px}summary{cursor:pointer;font-weight:600;min-height:32px}
+details li{margin-bottom:6px}
+@media(prefers-reduced-motion:no-preference){.row{transition:background .6s}.row.flash{background:color-mix(in srgb,var(--ball) 35%,transparent)}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+</head>
+<body>
+<header><h1>Pickleball ladder</h1><p>Doubles games, individual ratings. Log a game and the board updates for everyone.</p></header>
+<nav role="tablist" aria-label="Sections">
+  <button role="tab" data-tab="log" aria-selected="true">Log game</button>
+  <button role="tab" data-tab="rankings" aria-selected="false">Rankings</button>
+  <button role="tab" data-tab="daily" aria-selected="false">Daily</button>
+  <button role="tab" data-tab="games" aria-selected="false">Games</button>
+</nav>
+<main>
+  <div class="status" id="st">Loading the ladder…</div>
+  <section class="tab" id="tab-log"><h2>Log a game</h2>
+    <p class="note">Tap a player once to make them a winner and again for a loser. Tap a third time to clear them.</p>
+    <div class="pick" id="pick"></div>
+    <div class="teams"><div class="team" id="tw"></div><div class="team" id="tl"></div></div>
+    <div id="odds"></div>
+    <div class="sn"><input id="score" maxlength="20" placeholder="Score (optional), e.g. 11–7" autocomplete="off"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="go" id="save" disabled>Save game</button><button class="sec" id="clear">Clear</button></div>
+    <div class="status" id="lst"></div>
+    <div id="bd"></div>
+  </section>
+  <section class="tab" id="tab-fair"><details id="fair"><summary class="fairsum">Need a fair team?</summary>
+    <p class="note">Pick the 4 people who are playing. You'll see every way to split them, with the fairest matchup first.</p>
+    <div class="pick" id="tpick"></div><div id="tout"></div>
+  </details></section>
+  <section class="tab" id="tab-join"><h2>New here?</h2>
+    <p class="note">Add your name once, and you can be picked in games.</p>
+    <div class="add"><input id="nn" maxlength="30" placeholder="Your name" autocomplete="off"><button class="sec" id="addb">Join</button></div>
+    <div class="status" id="jst"></div>
+  </section>
+  <section class="tab" id="tab-rankings" hidden><h2>Rankings</h2><p class="note" id="mvnote"></p><div id="rows"></div>
+    <p class="note" style="margin-top:8px">Tap a player to see their profile, partners and head-to-head records.</p>
+    <details><summary>How ratings work</summary><ul>
+      <li>Everyone starts at 1000. Each team's strength is the average of its two players.</li>
+      <li>An even match is worth 16 points to each player.</li>
+      <li>Upsets pay big. If a weaker team beats a stronger one, they gain a lot. If the favorites win, they gain only a little.</li>
+      <li>Your partner matters. If you win alongside a stronger partner, you get a smaller share of the points. If you win while carrying a weaker partner, you get a bigger share. Losses split the same way, so the stronger player drops more.</li>
+      <li>Win streaks pay more. Each win in a row adds 10% to your next win's points, up to +50%. One loss resets the streak.</li>
+    </ul></details>
+  </section>
+  <section class="tab" id="tab-profile" hidden><button class="back" id="back">‹ Rankings</button><div id="prof"></div></section>
+  <section class="tab" id="tab-daily" hidden><h2>Daily recap</h2><div id="daily"><p class="note">No games logged yet.</p></div></section>
+  <section class="tab" id="tab-games" hidden><h2>Recent games</h2><div id="games"><p class="note">No games logged yet.</p></div>
+  </section>
+</main>
+<script>
+{
+// Paste your Supabase project URL and publishable (anon) key here.
+const SUPABASE_URL="https://ohtbxeeppjegapnqzwlg.supabase.co",SUPABASE_KEY="sb_publishable_t0VIHzKAgIw9qNyg80h5Mw_Y5g7dpIs";
+const START=1000,K=32,STREAK_STEP=0.1,STREAK_CAP=5;
+let cur='log',tsel=[],db=null,players=[],games=[],sel={},calc=null,armed=null,pwMsg='',editing=null,edMsg='',saving=false,loaded={p:false,g:false};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>(n>=0?'+':'−')+Math.abs(Math.round(n));
+const HUES=[210,145,25,280,340,180,45,0];
+const av=(id,cls='')=>{const p=players.find(x=>x.id===id);const n=p?.name||'?';const ini=n.split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
+  let h=0;for(const ch of String(id))h=(h*31+ch.charCodeAt(0))>>>0;
+  return p?.avatar?`<span class="av ${cls}"><img src="${esc(p.avatar)}" alt="" loading="lazy"></span>`:`<span class="av ${cls}" style="background:hsl(${HUES[h%HUES.length]} 55% 42%)">${esc(ini)}</span>`};
+const name=id=>players.find(p=>p.id===id)?.name||'Removed player';
+const share=(me,mate)=>Math.min(0.7,Math.max(0.3,0.5+(me-mate)/1600));
+
+function apply(st,w,l){
+  const g=id=>st[id]||(st[id]={r:START,w:0,l:0,s:0,best:0});
+  const [a,b]=w.map(g),[c,d]=l.map(g);
+  const tw=(a.r+b.r)/2,tl=(c.r+d.r)/2,ew=1/(1+10**((tl-tw)/400));
+  const gain=K*(1-ew),loss=K*(1-ew);
+  const dl={},bd={};
+  w.forEach((id,i)=>{const me=g(id),mate=g(w[1-i]),sh=2*gain*share(me.r,mate.r),sn=Math.min(me.s,STREAK_CAP),mult=1+STREAK_STEP*sn;
+    dl[id]=sh*mult;bd[id]={win:true,base:gain,partner:sh-gain,streak:sh*(mult-1),sn,streakRun:me.s+1,me:me.r,mate:mate.r,mateId:w[1-i]}});
+  l.forEach((id,i)=>{const me=g(id),mate=g(l[1-i]),sh=2*loss*share(me.r,mate.r);
+    dl[id]=-sh;bd[id]={win:false,base:-loss,partner:-(sh-loss),streak:0,sn:0,lost:me.s,me:me.r,mate:mate.r,mateId:l[1-i]}});
+  dl._={bd,tw,tl,ew,w,l};
+  for(const id of w){const p=g(id);p.r+=dl[id];p.w++;p.s++;p.best=Math.max(p.best,p.s)}
+  for(const id of l){const p=g(id);p.r+=dl[id];p.l++;p.s=0}
+  return dl;
+}
+function why(dl,id){
+  const b=dl._.bd[id],{ew,w,l}=dl._,mate=esc(name(b.mateId));
+  const team=ids=>ids.map(x=>esc(name(x))).join(' & ');
+  const mine=b.win?team(w):team(l),them=b.win?team(l):team(w);
+  const L=[];
+  if(Math.abs(ew-0.5)<0.03)L.push([b.base,`Base: your team (${mine}) was evenly matched with ${them}, so it's the standard ${K/2} points.`]);
+  else if(b.win)L.push([b.base,ew>=0.5?`Base: your team (${mine}) was favored to beat ${them}, so the win pays less than the ${K/2} for an even match.`:`Base: your team (${mine}) was the underdog against ${them}, so the upset pays more than the ${K/2} for an even match.`]);
+  else L.push([b.base,ew>=0.5?`Base: your team (${mine}) was the underdog against ${them}, so the loss costs less than the ${K/2} for an even match.`:`Base: your team (${mine}) was favored over ${them}, so the loss costs more than the ${K/2} for an even match.`]);
+  if(Math.abs(b.partner)>=0.5)L.push([b.partner,b.win
+    ?(b.partner<0?`Partner: ${mate} is rated above you, so you get a smaller share.`:`Partner: you're rated above ${mate}, so you get a bigger share.`)
+    :(b.partner<0?`Partner: you're rated above ${mate}, so you take more of the loss.`:`Partner: ${mate} is rated above you, so you take less of the loss.`)]);
+  if(b.win&&b.sn>0)L.push([b.streak,`Streak: this is ${b.streakRun} wins in a row, so you get +${b.sn*10}% on this win.`]);
+  if(!b.win&&b.lost>=2)L.push([0,`Streak: your ${b.lost}-game win streak ends here.`]);
+  return `<div class="why"><b>${esc(name(id))} <span class="num ${dl[id]>=0?'up':'down'}">${fmt(dl[id])}</span></b><ul>`+
+    L.map(([v,t])=>`<li><span class="num ${v>0?'up':v<0?'down':''}">${v?fmt(v):'·'}</span>${t}</li>`).join('')+'</ul></div>';
+}
+const DF=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Denver',year:'numeric',month:'2-digit',day:'2-digit'});
+const dayKey=t=>DF.format(new Date(t));
+const keyDate=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(Date.UTC(y,m-1,d,12))};
+const dayDiff=(a,b)=>Math.round((keyDate(b)-keyDate(a))/864e5);
+const dayLabel=(k,opt)=>keyDate(k).toLocaleDateString([], {timeZone:'UTC',...(opt||{weekday:'long',month:'short',day:'numeric'})});
+const BADGES={
+  top:{n:'Top Dog',d:()=>'Held the #1 spot'},
+  club:{n:'1100 Club',d:()=>'Reached a 1100 rating'},
+  g100:{n:'Centurion',d:()=>'Played 100 games'},
+  iron:{n:'Iron Man',d:()=>'Played 8+ games in one day'},
+  perfect:{n:'Perfect Day',d:()=>'Went 3–0 or better in a day'},
+  giant:{n:'Giant Slayer',d:t=>`Won as the underdog with a 35% chance or less (${t.gs}×)`},
+  mvp:{n:'Player of the Day',d:t=>`Biggest rating gain of a day (${t.mvp}×)`},
+  comeback:{n:'Comeback Kid',d:t=>`Won right after losing 3+ in a row (${t.cb}×)`},
+  duo:{n:'Dynamic Duo',d:()=>'Won 5 games with the same partner'},
+  streak:{n:'Hot Streak',d:(t,s)=>`Won 3+ in a row (best: ${s.best})`},
+  social:{n:'Social Butterfly',d:()=>'Partnered with 6+ different people'},
+  veteran:{n:'Veteran',d:t=>`Played on 20+ days (${t.days.size} so far)`},
+  regular:{n:'Regular',d:t=>`Played on 5+ days (${t.days.size} so far)`},
+  g50:{n:'50 Games',d:()=>'Played 50 games'},
+  g25:{n:'25 Games',d:()=>'Played 25 games'}
+};
+const badgeChips=(id,max)=>{const b=Object.keys(calc.badges[id]||{});if(!b.length)return '';const k=Object.keys(BADGES).filter(x=>b.includes(x));
+  return '<div class="bdg">'+k.slice(0,max).map(x=>`<span>${BADGES[x].n}</span>`).join('')+(k.length>max?`<span class="more">+${k.length-max}</span>`:'')+'</div>'};
+const arrow=v=>Math.round(v)===0?'<span class="mv">±0</span>':`<span class="mv ${v>0?'up':'down'}">${v>0?'▲':'▼'} ${Math.abs(Math.round(v))}</span>`;
+function compute(){
+  const st={},deltas={};
+  const sorted=[...games].sort((x,y)=>(x.playedAt-y.playedAt)||(x.id<y.id?-1:1));
+  const days={},dayOrder=[],trk={},badges={},INACT=10;
+  const T=id=>trk[id]||(trk[id]={days:new Set(),ls:0,partners:new Set(),pw:{},gs:0,cb:0,mvp:0,games:0,lastDay:null});
+  const earn=(id,k,dk)=>{const b=badges[id]||(badges[id]={});if(!b[k]){b[k]=dk;(days[dk].newBadges||(days[dk].newBadges=[])).push([id,k])}};
+  const hist={},part={},opp={},add=(o,a,b,win)=>{const x=(o[a]||(o[a]={}));const y=x[b]||(x[b]={w:0,l:0});win?y.w++:y.l++};
+  for(const gm of sorted){
+    const dk=dayKey(gm.playedAt);
+    if(!days[dk]){days[dk]={key:dk,games:[],pl:{},snap:Object.fromEntries(Object.entries(st).map(([k,v])=>[k,v.r]))};dayOrder.push(dk)}
+    const day=days[dk];
+    for(const id of [...gm.winners,...gm.losers])if(!day.pl[id])day.pl[id]={start:st[id]?.r??START,w:0,l:0,d:0,run:0,best:0};
+    const dl=deltas[gm.id]=apply(st,gm.winners,gm.losers);
+    day.games.push({g:gm,dl});
+    const ew=dl._.ew;
+    for(const [mine,win] of [[gm.winners,true],[gm.losers,false]])mine.forEach((id,i)=>{
+      const pl=day.pl[id],t=T(id),mate=mine[1-i];
+      pl.d+=dl[id];pl.end=st[id].r;if(win){pl.w++;pl.run++;pl.best=Math.max(pl.best,pl.run)}else{pl.l++;pl.run=0}
+      t.games++;if(!t.days.has(dk)){t.days.add(dk);if(t.days.size===5)earn(id,'regular',dk);if(t.days.size===20)earn(id,'veteran',dk)}
+      t.lastDay=dk;
+      if(win){if(ew<=0.35){t.gs++;earn(id,'giant',dk)}if(t.ls>=3){t.cb++;earn(id,'comeback',dk)}t.ls=0;
+        t.pw[mate]=(t.pw[mate]||0)+1;if(t.pw[mate]===5)earn(id,'duo',dk);if(st[id].best>=3)earn(id,'streak',dk)}
+      else t.ls++;
+      t.partners.add(mate);if(t.partners.size===6)earn(id,'social',dk);
+      if(t.games===25)earn(id,'g25',dk);if(t.games===50)earn(id,'g50',dk);if(t.games===100)earn(id,'g100',dk);
+      if(st[id].r>=1100)earn(id,'club',dk);
+    });
+    let top=null;for(const [k,v] of Object.entries(st))if(!top||v.r>st[top].r)top=k;if(top&&st[top].w+st[top].l>0)earn(top,'top',dk);
+    for(const [mine,theirs,win] of [[gm.winners,gm.losers,true],[gm.losers,gm.winners,false]])mine.forEach((id,i)=>{
+      (hist[id]||(hist[id]=[])).push({t:gm.playedAt,r:st[id].r,d:dl[id],g:gm});
+      add(part,id,mine[1-i],win);theirs.forEach(o=>add(opp,id,o,win));
+    });
+  }
+  for(const dk of dayOrder){const day=days[dk];let mvp=null;
+    for(const [id,pl] of Object.entries(day.pl)){if(pl.w+pl.l>=8)earn(id,'iron',dk);if(pl.l===0&&pl.w>=3)earn(id,'perfect',dk);if(pl.d>0&&(!mvp||pl.d>day.pl[mvp].d))mvp=id}
+    day.mvp=mvp;if(mvp){T(mvp).mvp++;earn(mvp,'mvp',dk)}}
+  const today=dayKey(Date.now()),lastDay=dayOrder[dayOrder.length-1]||null;
+  const inactive=id=>{const t=trk[id];return !!t&&dayDiff(t.lastDay,today)>INACT};
+  return {st,deltas,sorted,hist,part,opp,days,dayOrder,trk,badges,today,lastDay,inactive};
+}
+const valid=g=>Array.isArray(g.winners)&&Array.isArray(g.losers)&&g.winners.length===2&&g.losers.length===2&&typeof g.playedAt==='number';
+
+function render(){
+  calc=compute();
+  const c=calc,st=c.st,ld=c.lastDay&&c.days[c.lastDay];
+  const all=players.map(p=>({...p,...(st[p.id]||{r:START,w:0,l:0,s:0})}));
+  const act=all.filter(p=>!c.inactive(p.id)).sort((a,b)=>((b.w+b.l>0)-(a.w+a.l>0))||(b.r-a.r)||a.name.localeCompare(b.name));
+  const ina=all.filter(p=>c.inactive(p.id)).sort((a,b)=>b.r-a.r);
+  const prevRank={};if(ld){act.filter(p=>p.id in ld.snap).sort((a,b)=>ld.snap[b.id]-ld.snap[a.id]).forEach((p,i)=>prevRank[p.id]=i+1)}
+  const row=(p,i,inact)=>{
+    const gp=p.w+p.l,chip=!gp?'<span class="chip new">New</span>':p.s>=2?`<span class="chip">${p.s} win streak</span>`:'';
+    const pl=ld&&ld.pl[p.id],rk=i+1,pr=prevRank[p.id];
+    const rmove=!inact&&gp&&pr&&pr!==rk?`<span class="rkmv ${pr>rk?'up':'down'}">${pr>rk?'↑':'↓'}${Math.abs(pr-rk)}</span>`:'';
+    return `<div class="row${!inact&&i===0&&gp?' lead':''}${inact?' inact':''}" data-id="${esc(p.id)}" role="button" tabindex="0" aria-label="Open ${esc(p.name)}'s profile"><div class="rk">${inact||!gp?'–':rk}${rmove}</div>
+      <div class="who2">${av(p.id)}<div><div class="nm">${esc(p.name)}${chip}</div><div class="sub">${p.w}W ${p.l}L${gp?' · '+Math.round(100*p.w/gp)+'% wins':''}${inact?` · last played ${esc(dayLabel(c.trk[p.id].lastDay,{month:'short',day:'numeric'}))}`:''}</div></div></div>
+      <div class="rtw"><div class="rt num">${Math.round(p.r)}</div>${pl&&!inact?arrow(pl.d):''}</div></div>`};
+  $('mvnote').textContent=ld?`Arrows show changes from ${c.lastDay===c.today?'today':dayLabel(c.lastDay)}'s games.`:'';
+  $('rows').innerHTML=all.length?act.map((p,i)=>row(p,i,false)).join('')+(ina.length?`<h3 class="inh">Inactive <span class="sub">no games in over 10 days</span></h3>`+ina.map((p,i)=>row(p,i,true)).join(''):'')
+    :'<p class="note">No players yet. Join on the Log game tab.</p>';
+  renderPick();renderGames();renderTeams();renderDaily();if(cur.startsWith('p-'))renderProfile(cur.slice(2));
+}
+function renderPick(){
+  $('pick').innerHTML=[...players].sort((a,b)=>a.name.localeCompare(b.name)).map(p=>
+    `<button type="button" data-id="${esc(p.id)}" class="${sel[p.id]||''}" aria-pressed="${!!sel[p.id]}">${av(p.id,'sm')}${esc(p.name)}</button>`).join('');
+  const w=Object.keys(sel).filter(k=>sel[k]==='w'),l=Object.keys(sel).filter(k=>sel[k]==='l');
+  let dl={};
+  if(w.length===2&&l.length===2){const st=JSON.parse(JSON.stringify(calc.st));dl=apply(st,w,l)}
+  const box=(t,ids)=>`<b>${t}</b>`+(ids.length?ids.map(id=>`<div><span>${esc(name(id))}</span>${id in dl?`<span class="num ${dl[id]>=0?'up':'down'}">${fmt(dl[id])}</span>`:''}</div>`).join(''):'<div class="sub">Pick 2 players</div>');
+  $('tw').innerHTML=box('Winners',w);$('tl').innerHTML=box('Losers',l);
+  if(dl._){const e=dl._.ew,nmz=t=>t.map(x=>esc(name(x))).join(' & ');
+    $('odds').innerHTML=`<div class="oddsbox"><b>Win odds before the game</b><div class="bar"><i style="width:${(e*100).toFixed(1)}%"></i><i style="width:${(100-e*100).toFixed(1)}%"></i></div>
+      <div class="pct"><span>${nmz(w)} ${pctf(e)}</span><span>${nmz(l)} ${pctf(1-e)}</span></div>
+      <p class="note" style="margin:4px 0 0">${Math.abs(e-.5)<.03?'An even matchup.':e<.5?'An upset! The underdogs won.':'The favorites won.'}</p></div>`}
+  else $('odds').innerHTML='';
+  $('bd').innerHTML=dl._?`<h3>Points breakdown</h3><p class="note">An even match is worth ${K/2} points. Upsets, partners and streaks change it from there.</p>`+[...w,...l].map(id=>why(dl,id)).join(''):'';
+  $('save').disabled=!(w.length===2&&l.length===2)||saving||!db;
+}
+function renderGames(){
+  const rec=[...calc.sorted].reverse().slice(0,30);
+  if(!rec.length){$('games').innerHTML='<p class="note">No games logged yet.</p>';return}
+  const d=calc.deltas;
+  const side=(ids,gid)=>ids.map(id=>`<span>${esc(name(id))} <span class="num ${d[gid][id]>=0?'up':'down'}">${fmt(d[gid][id])}</span></span>`).join(' & ');
+  $('games').innerHTML=rec.map(g=>`<div class="game"><div><div class="who"><b>Won:</b> ${side(g.winners,g.id)}</div>
+    <div class="who"><b>Lost:</b> ${side(g.losers,g.id)}</div>
+    ${g.score?`<div class="gx">Score: <b>${esc(g.score)}</b></div>`:''}
+    ${editing===g.id?`<form class="ed" data-g="${esc(g.id)}"><div class="sn"><input name="score" maxlength="20" placeholder="Score, e.g. 11–7" value="${esc(g.score)}" autocomplete="off"></div>
+      <div class="add"><button class="go" type="submit">Save</button><button class="sec" type="button" data-edcancel>Cancel</button></div><div class="status">${esc(edMsg)}</div></form>`
+      :`<button class="lnk" data-ed="${esc(g.id)}">${g.score?'Edit score':'Add score'}</button>`}
+    <details class="gwhy"><summary>Why these points?</summary>${[...g.winners,...g.losers].map(id=>why(d[g.id],id)).join('')}</details>
+    <div class="when">${esc(new Date(g.playedAt).toLocaleString([], {weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</div></div>
+    ${armed===g.id?'':`<button class="del" data-g="${esc(g.id)}">Delete</button>`}
+    ${armed===g.id?`<form class="pw" data-g="${esc(g.id)}"><label for="pw-${esc(g.id)}">Admin password to delete this game</label>
+      <div class="add"><input id="pw-${esc(g.id)}" type="password" inputmode="numeric" autocomplete="off" placeholder="Password"><button class="go" type="submit">Delete</button><button class="sec" type="button" data-cancel>Cancel</button></div>
+      <div class="status">${esc(pwMsg)}</div></form>`:''}</div>`).join('');
+  if(armed){const f=document.querySelector(`#pw-${CSS.escape(armed)}`);if(f&&document.activeElement?.tagName!=='INPUT')f.focus()}
+}
+
+$('pick').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const id=b.dataset.id,cur=sel[id];
+  const cnt=t=>Object.values(sel).filter(v=>v===t).length;
+  if(!cur){if(cnt('w')<2)sel[id]='w';else if(cnt('l')<2)sel[id]='l'}
+  else if(cur==='w'){if(cnt('l')<2)sel[id]='l';else delete sel[id]}
+  else delete sel[id];
+  $('lst').textContent='';renderPick();
+});
+$('clear').onclick=()=>{sel={};$('lst').textContent='';renderPick()};
+const extra=()=>{const o={},sc=$('score').value.trim();if(sc)o.score=sc.slice(0,20);return o};
+$('save').onclick=async()=>{
+  const w=Object.keys(sel).filter(k=>sel[k]==='w'),l=Object.keys(sel).filter(k=>sel[k]==='l');
+  if(w.length!==2||l.length!==2||!db)return;
+  saving=true;renderPick();$('lst').textContent='Saving…';
+  try{const {error}=await db.from('games').insert({winners:w,losers:l,played_at:new Date().toISOString(),...extra()});if(error)throw error;await refresh();sel={};$('score').value='';$('lst').textContent='Saved. Check the Rankings tab to see the new standings.';flash([...w,...l])}
+  catch(err){$('lst').textContent='Could not save the game ('+(err?.message||err)+').'}
+  saving=false;renderPick();
+};
+function flash(ids){setTimeout(()=>{for(const id of ids){const r=document.querySelector(`.row[data-id="${CSS.escape(id)}"]`);if(r){r.classList.add('flash');setTimeout(()=>r.classList.remove('flash'),900)}}},150)}
+async function addPlayer(){
+  const n=$('nn').value.trim().slice(0,30);if(!n||!db)return;
+  if(players.some(p=>p.name.toLowerCase()===n.toLowerCase())){$('jst').textContent=`${n} is already on the ladder.`;return}
+  try{const {error}=await db.from('players').insert({name:n});if(error)throw error;$('nn').value='';$('jst').textContent=`Welcome to the ladder, ${n}!`;await refresh()}
+  catch(err){$('jst').textContent=err?.code==='23505'?`${n} is already on the ladder.`:'Could not add the player ('+(err?.message||err)+').'}
+}
+$('addb').onclick=addPlayer;$('nn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addPlayer()}});
+$('games').addEventListener('click',e=>{
+  if(e.target.closest('[data-cancel]')){armed=null;pwMsg='';renderGames();return}
+  if(e.target.closest('[data-edcancel]')){editing=null;edMsg='';renderGames();return}
+  const ed=e.target.closest('[data-ed]');if(ed){editing=ed.dataset.ed;edMsg='';renderGames();document.querySelector('form.ed input')?.focus();return}
+  const b=e.target.closest('.del');if(!b)return;armed=b.dataset.g;pwMsg='';renderGames();
+});
+$('games').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const fe=e.target.closest('form.ed');
+  if(fe&&db){const sc=fe.elements.score.value.trim().slice(0,20);
+    fe.querySelector('.status').textContent='Saving…';
+    try{const {error}=await db.from('games').update({score:sc||null}).eq('id',fe.dataset.g);if(error)throw error;editing=null;edMsg='';await refresh()}
+    catch(err){edMsg='Could not save ('+(err?.message||err)+').';renderGames()}
+    return}
+  const f=e.target.closest('form.pw');if(!f||!db)return;
+  const id=f.dataset.g,pin=f.querySelector('input').value;if(!pin)return;
+  pwMsg='Checking…';f.querySelector('.status').textContent=pwMsg;
+  try{const {data,error}=await db.rpc('delete_game',{game_id:id,pin});if(error)throw error;
+    if(data!==true){pwMsg='Wrong password. Too many wrong tries locks deleting for 15 minutes.';renderGames();return}
+    armed=null;pwMsg='';await refresh();$('st').textContent='Game deleted. Ratings were recalculated.'}
+  catch(err){pwMsg='Could not delete that game ('+(err?.message||err)+').';renderGames()}
+});
+
+const TABS=['log','rankings','daily','games'];
+function show(t){
+  if(t==='teams'){t='log';$('fair').open=true}
+  const prof=/^p-[0-9a-f-]{36}$/.test(t);
+  if(!prof&&!TABS.includes(t))t='log';
+  cur=t;const nt=prof?'rankings':t;
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===nt));
+  $('tab-log').hidden=$('tab-join').hidden=$('tab-fair').hidden=t!=='log';$('tab-rankings').hidden=t!=='rankings';$('tab-games').hidden=t!=='games';$('tab-daily').hidden=t!=='daily';
+  $('tab-profile').hidden=!prof;
+  if(prof&&calc)renderProfile(t.slice(2));
+}
+const go=t=>{if(location.hash!=='#'+t)location.hash=t;else show(t);window.scrollTo(0,0)};
+$('rows').addEventListener('click',e=>{const r=e.target.closest('.row');if(r)go('p-'+r.dataset.id)});
+$('rows').addEventListener('keydown',e=>{const r=e.target.closest('.row');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go('p-'+r.dataset.id)}});
+$('back').onclick=()=>go('rankings');
+async function squareJpeg(file){
+  const bmp=await createImageBitmap(file,{imageOrientation:'from-image'}).catch(()=>null);
+  const img=bmp||await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(file)});
+  const w=img.width,h=img.height,m=Math.min(w,h),S=320,cv=document.createElement('canvas');cv.width=cv.height=S;
+  cv.getContext('2d').drawImage(img,(w-m)/2,(h-m)/2,m,m,0,0,S,S);
+  return await new Promise(ok=>cv.toBlob(ok,'image/jpeg',0.85));
+}
+$('prof').addEventListener('change',async e=>{
+  const inp=e.target.closest('input[data-photo]');if(!inp||!inp.files[0]||!db)return;
+  const id=inp.dataset.photo;$('phst').textContent='Uploading…';
+  try{const blob=await squareJpeg(inp.files[0]);if(!blob)throw new Error('could not read that photo');
+    const path=`${id}-${Date.now()}.jpg`;
+    const up=await db.storage.from('avatars').upload(path,blob,{contentType:'image/jpeg',cacheControl:'31536000',upsert:false});if(up.error)throw up.error;
+    const url=db.storage.from('avatars').getPublicUrl(path).data.publicUrl;
+    const {error}=await db.from('players').update({avatar_url:url}).eq('id',id);if(error)throw error;
+    await refresh();}
+  catch(err){$('phst').textContent='Could not save the photo ('+(err?.message||err)+').'}
+});
+
+const pctf=v=>Math.round(v*100)+'%';
+const rec=o=>`${o.w}–${o.l}`;
+function renderProfile(id){
+  const c=calc,p=players.find(x=>x.id===id);
+  if(!p){$('prof').innerHTML='<p class="note">That player isn’t on the ladder.</p>';return}
+  const s=c.st[id]||{r:START,w:0,l:0,s:0,best:0},gp=s.w+s.l,h=c.hist[id]||[];
+  const ranked=players.map(x=>({id:x.id,...(c.st[x.id]||{r:START,w:0,l:0})})).filter(x=>x.w+x.l>0&&!c.inactive(x.id)).sort((a,b)=>b.r-a.r);
+  const rank=ranked.findIndex(x=>x.id===id)+1;
+  let ls=0;for(let i=h.length-1;i>=0&&h[i].d<0;i--)ls++;
+  let low=START,high=START;h.forEach(x=>{low=Math.min(low,x.r);high=Math.max(high,x.r)});
+  const stat=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`;
+  const list=(o)=>Object.entries(o||{}).map(([k,v])=>({id:k,...v,n:v.w+v.l,p:v.w/(v.w+v.l)}));
+  const parts=list(c.part[id]).sort((a,b)=>b.p-a.p||b.n-a.n),opps=list(c.opp[id]).sort((a,b)=>b.n-a.n||b.p-a.p);
+  const pool=parts.filter(x=>x.n>=2).length>=2?parts.filter(x=>x.n>=2):parts;
+  const bestP=pool[0],worstP=pool.length>1?[...pool].sort((a,b)=>a.p-b.p||b.n-a.n)[0]:null;
+  const oPool=opps.filter(x=>x.n>=2).length>=2?opps.filter(x=>x.n>=2):opps;
+  const easy=[...oPool].sort((a,b)=>b.p-a.p||b.n-a.n)[0],tough=oPool.length>1?[...oPool].sort((a,b)=>a.p-b.p||b.n-a.n)[0]:null;
+  const tag=(t,x)=>x?`<div class="tag"><b>${t}</b>${esc(name(x.id))} · ${rec(x)}</div>`:'';
+  const table=(rows,head)=>rows.length?`<table class="rec"><thead><tr><th>${head}</th><th class="n">W–L</th><th class="n">Win %</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${esc(name(x.id))}</td><td class="n">${rec(x)}</td><td class="n">${pctf(x.p)}</td></tr>`).join('')}</tbody></table>`:'<p class="note">No games yet.</p>';
+  $('prof').innerHTML=`<div class="ph"><div class="who2">${av(id,'lg')}<div><h2>${esc(p.name)}</h2><div class="sub">${!gp?'No games yet':c.inactive(id)?'Inactive · no games in over 10 days':`Rank #${rank} of ${ranked.length}`}</div>
+      <label class="photo">${p.avatar?'Change photo':'Add photo'}<input type="file" accept="image/*" data-photo="${esc(id)}" hidden></label><div class="status" id="phst"></div></div></div><div class="big num">${Math.round(s.r)}</div></div>
+    <div class="stats">${stat(rec(s),'Wins–losses')}${stat(gp?pctf(s.w/gp):'–','Win rate')}${stat(s.s>0?s.s+' W':ls>0?ls+' L':'–','Current streak')}${stat(s.best||0,'Best win streak')}${stat(c.trk[id]?.days.size||0,'Days played')}${stat(Math.round(high),'Highest rating')}${stat(Math.round(low),'Lowest rating')}</div>
+    <h3>Rating over time</h3>${h.length?`<div class="chart" id="pchart"></div><div class="axis"><span>First game</span><span>Latest</span></div>`:'<p class="note">The chart appears after the first game.</p>'}
+    <h3>Badges</h3>${(()=>{const b=c.badges[id]||{},t=c.trk[id],ks=Object.keys(BADGES);
+      const got=ks.filter(k=>b[k]),todo=ks.filter(k=>!b[k]);
+      return `<div class="blist">${got.length?got.map(k=>`<div class="badge"><b>${BADGES[k].n}</b><span>${esc(BADGES[k].d(t,s))}</span><i>Earned ${esc(dayLabel(b[k],{month:'short',day:'numeric'}))}</i></div>`).join(''):'<p class="note">No badges yet. They unlock automatically as games are logged.</p>'}</div>`+
+      (todo.length?`<details><summary>Still to earn (${todo.length})</summary><div class="blist locked">${todo.map(k=>`<div class="badge"><b>${BADGES[k].n}</b><span>${esc(BADGES[k].d(t||{days:new Set(),gs:0,cb:0,mvp:0},s).replace(/ \(.*\)$/,''))}</span></div>`).join('')}</div></details>`:'')})()}
+    <h3>Partners</h3><div class="tags">${tag('Best partner',bestP)}${tag('Worst partner',worstP)}</div>${table(parts,'Partner')}
+    <h3>Head-to-head</h3><div class="tags">${tag('Most wins against',easy)}${tag('Toughest opponent',tough)}</div>${table(opps,'Opponent')}
+    <h3>Recent games</h3>${h.length?[...h].reverse().slice(0,10).map(x=>{const g=x.g,win=g.winners.includes(id),mine=win?g.winners:g.losers,th=win?g.losers:g.winners;
+      return `<div class="game"><div><div class="who"><b>${win?'Won':'Lost'}</b> with ${esc(name(mine.find(m=>m!==id)))} vs ${th.map(t=>esc(name(t))).join(' & ')}</div><div class="when">${esc(new Date(g.playedAt).toLocaleDateString([], {month:'short',day:'numeric'}))}${g.score?' · '+esc(g.score):''}</div></div><div class="num ${x.d>=0?'up':'down'}" style="font-weight:700">${fmt(x.d)}</div></div>`}).join(''):'<p class="note">No games yet.</p>'}`;
+  if(h.length)drawChart($('pchart'),[START,...h.map(x=>x.r)]);
+}
+let chartRO=null;
+function drawChart(el,pts){
+  if(chartRO)chartRO.disconnect();
+  const draw=()=>{const W=el.clientWidth,H=el.clientHeight;if(!W)return;
+    let lo=Math.min(...pts),hi=Math.max(...pts);if(hi-lo<20){lo-=10;hi+=10}
+    const pad=14,x=i=>pts.length<2?W/2:pad+(W-2*pad)*i/(pts.length-1),y=v=>pad+(H-2*pad)*(1-(v-lo)/(hi-lo));
+    const d=pts.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join(' ');
+    const y0=y(START),last=pts[pts.length-1];
+    el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Rating from ${START} to ${Math.round(last)}">
+      <line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="currentColor" opacity=".25" stroke-dasharray="4 4"/>
+      <text x="4" y="${y0-5}" font-size="12" fill="currentColor" opacity=".6">${START}</text>
+      <path d="${d} L${x(pts.length-1)} ${H} L${x(0)} ${H} Z" fill="var(--court2)" opacity=".12"/>
+      <path d="${d}" fill="none" stroke="var(--court2)" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="${x(pts.length-1)}" cy="${y(last)}" r="6" fill="var(--ball)" stroke="var(--court2)" stroke-width="2"/></svg>`};
+  chartRO=new ResizeObserver(draw);chartRO.observe(el);draw();
+}
+
+function renderDaily(){
+  const c=calc;if(!c.dayOrder.length){$('daily').innerHTML='<p class="note">No games logged yet.</p>';return}
+  $('daily').innerHTML=[...c.dayOrder].reverse().slice(0,30).map(dk=>{
+    const day=c.days[dk],ids=Object.keys(day.pl),pl=day.pl;
+    const byD=[...ids].sort((a,b)=>pl[b].d-pl[a].d),drop=byD[byD.length-1];
+    const most=[...ids].sort((a,b)=>(pl[b].w+pl[b].l)-(pl[a].w+pl[a].l))[0];
+    let upset=null;for(const x of day.games)if(!upset||x.dl._.ew<upset.dl._.ew)upset=x;
+    const runner=[...ids].sort((a,b)=>pl[b].best-pl[a].best)[0];
+    const perfect=ids.filter(id=>pl[id].l===0&&pl[id].w>=3);
+    const nm=id=>esc(name(id)),team=t=>t.map(nm).join(' & ');
+    const L=[];
+    if(day.mvp)L.push(['Player of the day',`${nm(day.mvp)} (${pl[day.mvp].w}–${pl[day.mvp].l})`]);
+    if(drop&&pl[drop].d<0)L.push(['Rough day',`${nm(drop)} (${pl[drop].w}–${pl[drop].l})`]);
+    if(upset&&upset.dl._.ew<0.45)L.push(['Biggest upset',`${team(upset.g.winners)} beat ${team(upset.g.losers)} with a ${pctf(upset.dl._.ew)} chance`]);
+    if(runner&&pl[runner].best>=3)L.push(['Hottest run',`${nm(runner)} won ${pl[runner].best} in a row`]);
+    if(perfect.length)L.push(['Perfect day',perfect.map(id=>`${nm(id)} (${pl[id].w}–0)`).join(', ')]);
+    L.push(['Most games',`${nm(most)} played ${pl[most].w+pl[most].l}`]);
+    return `<div class="day"><div class="dh"><h3>${esc(dk===c.today?'Today':dayLabel(dk))}</h3><span class="sub">${day.games.length} game${day.games.length>1?'s':''} · ${ids.length} players</span></div>
+      <dl class="recap">${L.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>
+      <table class="rec"><thead><tr><th>Player</th><th class="n">W–L</th><th class="n">Win %</th></tr></thead><tbody>${[...ids].sort((a,b)=>pl[b].w/(pl[b].w+pl[b].l)-pl[a].w/(pl[a].w+pl[a].l)||pl[b].w-pl[a].w).map(id=>`<tr><td>${nm(id)}</td><td class="n">${pl[id].w}–${pl[id].l}</td><td class="n">${pctf(pl[id].w/(pl[id].w+pl[id].l))}</td></tr>`).join('')}</tbody></table></div>`}).join('');
+}
+function renderTeams(){
+  $('tpick').innerHTML=[...players].sort((a,b)=>a.name.localeCompare(b.name)).map(p=>
+    `<button type="button" data-id="${esc(p.id)}" class="${tsel.includes(p.id)?'w':''}" aria-pressed="${tsel.includes(p.id)}">${av(p.id,'sm')}${esc(p.name)}</button>`).join('');
+  tsel=tsel.filter(id=>players.some(p=>p.id===id));
+  if(tsel.length!==4){$('tout').innerHTML=`<p class="note">${tsel.length}/4 picked.</p>`;return}
+  const r=id=>(calc.st[id]||{r:START}).r,[a,b,c,d]=tsel;
+  const splits=[[[a,b],[c,d]],[[a,c],[b,d]],[[a,d],[b,c]]].map(([t1,t2])=>{const e=1/(1+10**(((r(t2[0])+r(t2[1]))/2-(r(t1[0])+r(t1[1]))/2)/400));return {t1,t2,e}}).sort((x,y)=>Math.abs(x.e-.5)-Math.abs(y.e-.5));
+  const nm=t=>t.map(x=>esc(name(x))).join(' & ');
+  $('tout').innerHTML=splits.map((s,i)=>`<div class="split${i===0?' best':''}">${i===0?'<span class="chip" style="margin:0 0 6px">Fairest</span>':''}
+    <div class="vs"><span>${nm(s.t1)}</span><span>vs</span><span>${nm(s.t2)}</span></div>
+    <div class="bar"><i style="width:${(s.e*100).toFixed(1)}%"></i><i style="width:${(100-s.e*100).toFixed(1)}%"></i></div>
+    <div class="pct"><span>${pctf(s.e)} chance</span><span>${pctf(1-s.e)} chance</span></div>
+    <div class="acts"><button data-s="${i}" data-w="1">${nm(s.t1)} won</button><button data-s="${i}" data-w="2">${nm(s.t2)} won</button></div></div>`).join('')+
+    '<p class="note">After the game, tap who won to fill in the Log game tab.</p>';
+  $('tout').dataset.splits=JSON.stringify(splits.map(s=>[s.t1,s.t2]));
+}
+$('tpick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.id;
+  tsel=tsel.includes(id)?tsel.filter(x=>x!==id):tsel.length<4?[...tsel,id]:tsel;renderTeams()});
+$('tout').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;
+  const [t1,t2]=JSON.parse($('tout').dataset.splits)[+b.dataset.s],[w,l]=b.dataset.w==='1'?[t1,t2]:[t2,t1];
+  sel={};w.forEach(x=>sel[x]='w');l.forEach(x=>sel[x]='l');renderPick();$('lst').textContent='Check the teams, then tap Save game.';$('fair').open=false;go('log')});
+
+
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(location.hash!=='#'+b.dataset.tab)location.hash=b.dataset.tab;else show(b.dataset.tab);window.scrollTo(0,0)});
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
+calc=compute();render();
+async function refresh(){
+  const [p,g]=await Promise.all([db.from('players').select('*').order('created_at'),db.from('games').select('*').order('played_at').limit(10000)]);
+  if(p.error||g.error)throw p.error||g.error;
+  players=p.data.map(r=>({id:r.id,name:String(r.name||'Player'),avatar:typeof r.avatar_url==='string'&&r.avatar_url.startsWith(SUPABASE_URL+'/storage/')?r.avatar_url:''}));
+  games=g.data.map(r=>({id:r.id,winners:r.winners,losers:r.losers,playedAt:Date.parse(r.played_at),score:String(r.score||'')})).filter(valid);
+  $('st').textContent=players.length?'':'Start by joining the ladder below.';
+  render();
+}
+let tick=null;
+async function load(){
+  try{await refresh()}
+  catch(err){$('st').textContent='The ladder can\u2019t be reached right now ('+(err?.message||err)+'). It will retry in a moment.'}
+}
+if(SUPABASE_KEY.startsWith('PASTE')||!window.supabase){$('st').textContent='This site isn\u2019t connected to its database yet.'}
+else{
+  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  load();renderPick();
+  const soon=()=>{clearTimeout(tick);tick=setTimeout(load,300)};
+  db.channel('ladder').on('postgres_changes',{event:'*',schema:'public',table:'games'},soon).on('postgres_changes',{event:'*',schema:'public',table:'players'},soon).subscribe();
+  setInterval(()=>{if(!document.hidden)load()},60000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+}
+}
+</script>
+</body>
+</html>
