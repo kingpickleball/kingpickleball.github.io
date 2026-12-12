@@ -204,7 +204,7 @@ details li{margin-bottom:6px}
       <li>Most wins takes 1st (win % if someone played one game fewer). The tournament ends by itself after the last match.</li>
       <li>The top 3 split the pot: 1st gets 65%, 2nd gets 25%, 3rd gets 10%. Everyone else loses their buy-in. Ties split the prizes for the places they cover.</li>
       <li>It needs at least 4 players. With fewer, it's cancelled and everyone gets their points back.</li>
-      <li>Underdog bonus: prizes are multiplied by how much of an underdog you were, based on ratings when the tournament starts. Lower-rated players get up to ×1.5. Top seeds get a small cut, never below ×0.85.</li>
+      <li>Underdog bonus: prizes are multiplied by how much of an underdog you were, based on ratings when the tournament starts. Lower-rated players can get up to 50% more. Top seeds get a little less, never more than 15% less.</li>
       <li>Only Kingston can undo a match result or end a tournament early (with the admin password).</li>
     </ul></details>
   </section>
@@ -660,14 +660,14 @@ function renderTourneys(){
     const played=Object.keys(d.results).length>0,sched=d.sched.length&&(sg<2||played)?schedHtml(d,sg):'';
     if(sg===2){const pr=d.prize,rows=[...d.ents].sort((a,b)=>(d.place[a.pid]||9)-(d.place[b.pid]||9)||((d.st?.rec[b.pid]?.w||0)-(d.st?.rec[a.pid]?.w||0))).map(e=>({pl:d.place[e.pid],id:e.pid,amt:pr[e.pid]||0}));
       const hasWL=d.st&&played,wl=id=>hasWL?`${d.st.rec[id].w}–${d.st.rec[id].l}`:'';
-      return `<div class="day">${head}<table class="rec"><thead><tr><th>Place</th><th>Player</th>${hasWL?'<th class="n">W–L</th>':''}<th class="n">Bonus</th><th class="n">Prize</th><th class="n">Net</th></tr></thead><tbody>${rows.map(x=>{const net=x.amt-(d.paid[x.id]||0);return `<tr><td>${PLACE[x.pl]||'–'}</td><td>${nm(x.id)}</td>${hasWL?`<td class="n">${wl(x.id)}</td>`:''}<td class="n">${multTag(d.mult[x.id])}</td><td class="n">${x.pl?Math.round(x.amt):'–'}</td><td class="n ${net>=0?'up':'down'}">${fmt(net)}</td></tr>`}).join('')}</tbody></table>
+      return `<div class="day">${head}<table class="rec"><thead><tr><th>Place</th><th>Player</th>${hasWL?'<th class="n">W–L</th>':''}<th class="n">Prize</th><th class="n">Net</th></tr></thead><tbody>${rows.map(x=>{const net=x.amt-(d.paid[x.id]||0);return `<tr><td>${PLACE[x.pl]||'–'}</td><td>${nm(x.id)}</td>${hasWL?`<td class="n">${wl(x.id)}</td>`:''}<td class="n">${x.pl?Math.round(x.amt):'–'}</td><td class="n ${net>=0?'up':'down'}">${fmt(net)}</td></tr>`}).join('')}</tbody></table>
         ${sched}${tres===T.id?resForm(d):`<button class="lnk" data-tres="${esc(T.id)}">Change results (admin)</button>`}</div>`}
     const shares=[1,2,3].map(pl=>`<div><b>${Math.round(d.pot*SPLIT[pl-1])}</b><span>${PLACE[pl]} · ${Math.round(SPLIT[pl-1]*100)}%</span></div>`).join('');
-    const prizeBox=`<h3 style="margin-top:6px">Prizes</h3><div class="tstats">${shares}</div><p class="note">Before the underdog bonus.${sg===0?' The number next to each name is the points they paid to join.':''}</p>`;
+    const prizeBox=`<h3 style="margin-top:6px">Prizes</h3><div class="tstats">${shares}</div><p class="note">Base prizes. Lower-rated finishers get a little extra and top seeds a little less.${sg===0?' The number next to each name is the points they paid to join.':''}</p>`;
     if(sg===1){const g=d.st.groups,pz=prizes(g,d.mult,d.paid);let pos=1;const rk={};g.forEach(x=>{x.forEach(id=>rk[id]=pos);pos+=x.length});
       const order=g.flat(),done=Object.keys(d.results).length;
       return `<div class="day">${head}${prizeBox}<h3>Standings</h3><p class="note">${done} of ${d.sched.length} matches played. Most wins takes 1st. Ties split the prizes for the places they cover.</p>
-        <table class="rec"><thead><tr><th>#</th><th>Player</th><th class="n">W–L</th><th class="n">Bonus</th><th class="n">Prize now</th></tr></thead><tbody>${order.map(id=>`<tr><td>${rk[id]}</td><td>${nm(id)}</td><td class="n">${d.st.rec[id].w}–${d.st.rec[id].l}</td><td class="n">${multTag(d.mult[id])}</td><td class="n">${pz.out[id]?Math.round(pz.out[id]):'–'}</td></tr>`).join('')}</tbody></table>
+        <table class="rec"><thead><tr><th>#</th><th>Player</th><th class="n">W–L</th><th class="n">Prize now</th></tr></thead><tbody>${order.map(id=>`<tr><td>${rk[id]}</td><td>${nm(id)}</td><td class="n">${d.st.rec[id].w}–${d.st.rec[id].l}</td><td class="n">${pz.out[id]?Math.round(pz.out[id]):'–'}</td></tr>`).join('')}</tbody></table>
         ${sched}
         ${tres===T.id?resForm(d,pz.place):`<button class="lnk" data-tres="${esc(T.id)}">End early with these standings (admin)</button>`}</div>`}
     const who=d.ents.length?`<div class="tags">${d.ents.map(e=>`<div class="tag who2" style="gap:6px">${av(e.pid,'sm')}<span>${nm(e.pid)} (${Math.round(d.paid[e.pid]||0)})</span><button class="lnk" data-leave="${esc(T.id)}|${esc(e.pid)}" aria-label="Remove ${nm(e.pid)}">✕</button></div>`).join('')}</div>`:'<p class="note">Nobody has joined yet.</p>';
