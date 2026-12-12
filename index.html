@@ -268,7 +268,6 @@ const BADGES={
   perfect:{n:'Perfect Day',d:()=>'Went 3–0 or better in a day'},
   giant:{n:'Giant Slayer',d:t=>`Won as the underdog with a 35% chance or less (${t.gs}×)`},
   mvp:{n:'Player of the Day',d:t=>`Biggest rating gain of a day (${t.mvp}×)`},
-  comeback:{n:'Comeback Kid',d:t=>`Won right after losing 3+ in a row (${t.cb}×)`},
   duo:{n:'Dynamic Duo',d:()=>'Won 5 games with the same partner'},
   streak:{n:'Hot Streak',d:(t,s)=>`Won 3+ in a row (best: ${s.best})`},
   social:{n:'Social Butterfly',d:()=>'Partnered with 6+ different people'},
@@ -376,7 +375,7 @@ function compute(){
       pl.d+=dl[id];pl.end=st[id].r;if(win){pl.w++;pl.run++;pl.best=Math.max(pl.best,pl.run)}else{pl.l++;pl.run=0}
       t.games++;if(!t.days.has(dk)){t.days.add(dk);if(t.days.size===5)earn(id,'regular',dk);if(t.days.size===20)earn(id,'veteran',dk)}
       t.lastDay=dk;
-      if(win){if(ew<=0.35){t.gs++;earn(id,'giant',dk)}if(t.ls>=3){t.cb++;earn(id,'comeback',dk)}t.ls=0;
+      if(win){if(ew<=0.35){t.gs++;earn(id,'giant',dk)}t.ls=0;
         t.pw[mate]=(t.pw[mate]||0)+1;if(t.pw[mate]===5)earn(id,'duo',dk);if(st[id].best>=3)earn(id,'streak',dk)}
       else t.ls++;
       t.partners.add(mate);if(t.partners.size===6)earn(id,'social',dk);
