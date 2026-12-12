@@ -120,6 +120,21 @@ table.rec th{font-size:13px;color:var(--mute);font-weight:600;border-top:0}table
 .dh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.dh h3{margin:0 0 6px}
 .recap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:6px 0 10px;font-size:15px}.recap dt{color:var(--mute);font-size:14px}.recap dd{margin:0}
 .tstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:6px;margin:8px 0}.tstats div{background:color-mix(in srgb,var(--line) 45%,transparent);border-radius:10px;padding:6px 8px;text-align:center}.tstats b{display:block;font:800 24px/1.1 "Barlow Condensed",sans-serif}.tstats span{font-size:12px;color:var(--mute)}
+.tfeat{display:grid;gap:4px;width:100%;text-align:left;border:0;cursor:pointer;color:#fff;border-radius:16px;padding:16px 16px 14px;margin:0 0 6px;font:inherit;
+  background:radial-gradient(circle at 88% 18%,color-mix(in srgb,var(--ball) 55%,transparent) 0 34px,transparent 35px),linear-gradient(135deg,var(--court2),var(--court));box-shadow:inset 0 0 0 2px rgba(255,255,255,.5),0 8px 20px rgba(10,30,60,.25)}
+.tfl{font:700 13px Barlow,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--ball)}
+.tfn{font:800 32px/1.05 "Barlow Condensed",sans-serif}.tft{font-size:14px;opacity:.85}
+.tfs{display:flex;gap:8px;margin-top:8px}.tfs span{flex:1;background:rgba(255,255,255,.14);border-radius:10px;padding:6px 8px;font-size:12px;text-align:center}
+.tfs b{display:block;font:800 22px/1.1 "Barlow Condensed",sans-serif}
+.tfgo{justify-self:end;margin-top:6px;background:var(--ball);color:#1b2400;border-radius:99px;padding:6px 16px;font:700 16px Barlow,sans-serif}
+.tbanner{margin:22px -6px 10px;background:var(--court);color:#fff;text-align:center;font:800 24px/1 "Barlow Condensed",sans-serif;letter-spacing:.02em;padding:10px;border-radius:10px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18);position:relative}
+.tbanner::before,.tbanner::after{content:"";position:absolute;top:50%;width:18px;height:3px;background:rgba(255,255,255,.85)}.tbanner::before{left:14px}.tbanner::after{right:14px}
+.ttile{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"n b c" "s b c";gap:2px 12px;align-items:center;width:100%;text-align:left;cursor:pointer;font:inherit;color:var(--ink);
+  background:color-mix(in srgb,var(--line) 35%,var(--card));border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 8px}
+.ttile:hover{border-color:var(--court2)}
+.ttn{grid-area:n;font:700 21px/1.1 "Barlow Condensed",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tts{grid-area:s;font-size:13px;color:var(--mute)}
+.ttb{grid-area:b;text-align:center;background:var(--card);border-radius:10px;padding:4px 10px}.ttb b{display:block;font:800 22px/1 "Barlow Condensed",sans-serif}.ttb i{font-style:normal;font-size:11px;color:var(--mute)}
+.ttc{grid-area:c;font-size:26px;color:var(--court2)}
 .oddsbox{margin:0 0 12px}.oddsbox b{font-size:15px}
 .av{flex:none;width:40px;height:40px;border-radius:50%;display:inline-grid;place-items:center;overflow:hidden;color:#fff;font:700 15px Barlow,sans-serif;background:var(--line)}
 .av img{width:100%;height:100%;object-fit:cover;display:block}.av.sm{width:26px;height:26px;font-size:11px;margin:-4px 8px -4px -6px;vertical-align:middle}.av.lg{width:72px;height:72px;font-size:26px}
@@ -179,15 +194,18 @@ details li{margin-bottom:6px}
   </section>
   <section class="tab" id="tab-profile" hidden><button class="back" id="back">‹ Rankings</button><div id="prof"></div></section>
   <section class="tab" id="tab-daily" hidden><h2>Daily recap</h2><div id="daily"><p class="note">No games logged yet.</p></div></section>
-  <section class="tab" id="tab-tourneys" hidden><h2>Tournaments</h2><div id="tourneys"><p class="note">No tournaments yet.</p></div>
+  <section class="tab" id="tab-tourneys" hidden><div id="tourneys"><p class="note">No tournaments yet.</p></div>
     <details><summary>How tournaments work</summary><ul>
       <li>Each tournament has a buy-in that's a % of your rating, like 3%. Joining takes it out of your rating and puts it in the pot, so higher-rated players put in more.</li>
       <li>The pot maxes out (usually at 250 points). If it goes over, everyone gets the extra back when the tournament starts, so one tournament can't swing the ladder too much.</li>
       <li>You can join or leave until the tournament starts. Leaving gives your points back.</li>
-      <li>The top 3 split the pot: 1st gets 65%, 2nd gets 25%, 3rd gets 10%. Everyone else loses their buy-in.</li>
-      <li>If a team finishes in a place, the partners split that prize.</li>
+      <li>When it starts, the site makes a round robin with rotating partners, so you play with and against everyone as evenly as possible. It shows which matches to play next, and you just tap who won.</li>
+      <li>Tournament games show in the Games list but don't change ratings. Only the buy-in and prizes do.</li>
+      <li>Most wins takes 1st (win % if someone played one game fewer). The tournament ends by itself after the last match.</li>
+      <li>The top 3 split the pot: 1st gets 65%, 2nd gets 25%, 3rd gets 10%. Everyone else loses their buy-in. Ties split the prizes for the places they cover.</li>
+      <li>It needs at least 4 players. With fewer, it's cancelled and everyone gets their points back.</li>
       <li>Underdog bonus: prizes are multiplied by how much of an underdog you were, based on ratings when the tournament starts. Lower-rated players get up to ×1.5. Top seeds get a small cut, never below ×0.85.</li>
-      <li>Only Kingston can record results (with the admin password).</li>
+      <li>Only Kingston can undo a match result or end a tournament early (with the admin password).</li>
     </ul></details>
   </section>
   <section class="tab" id="tab-games" hidden><h2>Recent games</h2><div id="games"><p class="note">No games logged yet.</p></div>
@@ -198,7 +216,7 @@ details li{margin-bottom:6px}
 // Paste your Supabase project URL and publishable (anon) key here.
 const SUPABASE_URL="https://ohtbxeeppjegapnqzwlg.supabase.co",SUPABASE_KEY="sb_publishable_t0VIHzKAgIw9qNyg80h5Mw_Y5g7dpIs";
 const START=1000,K=32,STREAK_STEP=0.1,STREAK_CAP=5;
-let cur='log',tsel=[],db=null,players=[],games=[],tours=[],entries=[],tmsg={},tres=null,sel={},calc=null,armed=null,pwMsg='',editing=null,edMsg='',saving=false,loaded={p:false,g:false};
+let cur='log',tsel=[],db=null,players=[],games=[],tours=[],entries=[],tmatches=[],tmsg={},tres=null,tarm=null,schedSaving={},sel={},calc=null,armed=null,pwMsg='',editing=null,edMsg='',saving=false,loaded={p:false,g:false};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>(n>=0?'+':'−')+Math.abs(Math.round(n));
@@ -250,7 +268,6 @@ const BADGES={
   perfect:{n:'Perfect Day',d:()=>'Went 3–0 or better in a day'},
   giant:{n:'Giant Slayer',d:t=>`Won as the underdog with a 35% chance or less (${t.gs}×)`},
   mvp:{n:'Player of the Day',d:t=>`Biggest rating gain of a day (${t.mvp}×)`},
-  comeback:{n:'Comeback Kid',d:t=>`Won right after losing 3+ in a row (${t.cb}×)`},
   duo:{n:'Dynamic Duo',d:()=>'Won 5 games with the same partner'},
   streak:{n:'Hot Streak',d:(t,s)=>`Won 3+ in a row (best: ${s.best})`},
   social:{n:'Social Butterfly',d:()=>'Partnered with 6+ different people'},
@@ -268,19 +285,65 @@ const SPLIT=[0.65,0.25,0.10];
 const BONUS_MIN=0.85,BONUS_MAX=1.5,FAV_DAMP=0.4,POT_CAP=250;
 function bonusMults(seed){const ids=Object.keys(seed);if(!ids.length)return {};const avg=ids.reduce((a,id)=>a+seed[id],0)/ids.length,m={};
   for(const id of ids){const raw=0.5*(1+10**((avg-seed[id])/400));m[id]=raw>=1?Math.min(BONUS_MAX,raw):Math.max(BONUS_MIN,1-(1-raw)*FAV_DAMP)}return m}
-function prizes(T,ents,mult,paid){
-  const pot=Object.values(paid).reduce((a,v)=>a+v,0),used=[1,2,3].filter(pl=>ents.some(e=>e.place===pl)),tot=used.reduce((a,pl)=>a+SPLIT[pl-1],0),out={},base={};
-  for(const pl of used){const who=ents.filter(e=>e.place===pl);for(const e of who){base[e.pid]=pot*SPLIT[pl-1]/tot/who.length;out[e.pid]=base[e.pid]*(mult[e.pid]??1)}}
-  return {out,base};
+// groups: finishers best first, e.g. [[a],[b,c],[d]]. Tied players split the prizes of every place they cover.
+function prizes(groups,mult,paid){
+  const pot=Object.values(paid).reduce((a,v)=>a+v,0),out={},base={},place={};let pos=1;
+  const tot=SPLIT.slice(0,Math.min(3,groups.reduce((a,g)=>a+g.length,0))).reduce((a,v)=>a+v,0)||1;
+  for(const g of groups){if(pos>3)break;const share=SPLIT.slice(pos-1,pos-1+g.length).reduce((a,v)=>a+v,0)/tot;
+    for(const id of g){place[id]=pos;base[id]=pot*share/g.length;out[id]=base[id]*(mult[id]??1)}pos+=g.length}
+  return {out,base,place};
+}
+// Round robin with rotating partners. Deterministic for a given tournament + players, and saved to the database once it starts.
+function rng(seedStr){let h=1779033703^seedStr.length;for(let i=0;i<seedStr.length;i++){h=Math.imul(h^seedStr.charCodeAt(i),3432918353);h=h<<13|h>>>19}
+  return ()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return (h>>>0)/4294967296}}
+const schedMemo={};
+function makeSchedule(tid,ids){
+  ids=[...ids].sort();if(ids.length<4)return [];const mk=tid+'|'+ids.join(',');if(schedMemo[mk])return schedMemo[mk];let best=null,bs=null;
+  for(let a=0;a<12;a++){const s=oneSchedule(tid+'|'+a,ids),pc={},g={};
+    for(const [,p,q,r,t] of s){for(const k of [[p,q].sort().join(),[r,t].sort().join()])pc[k]=(pc[k]||0)+1;[p,q,r,t].forEach(x=>g[x]=(g[x]||0)+1)}
+    const gv=Object.values(g),sc=[Math.max(...gv)-Math.min(...gv),-Object.keys(pc).length,Math.max(...Object.values(pc))];
+    if(!bs||sc[0]<bs[0]||sc[0]===bs[0]&&(sc[1]<bs[1]||sc[1]===bs[1]&&sc[2]<bs[2])){best=s;bs=sc}}
+  return schedMemo[mk]=best;
+}
+function oneSchedule(seed,ids){
+  const n=ids.length,courts=Math.floor(n/4),R=Math.ceil(n*(n-1)/2/(2*courts)),rand=rng(seed+'|'+ids.join(','));
+  const played={},pc={},oc={},k=(a,b)=>a<b?a+b:b+a,inc=(o,a,b)=>o[k(a,b)]=(o[k(a,b)]||0)+1,get=(o,a,b)=>o[k(a,b)]||0;
+  ids.forEach(i=>played[i]=0);const out=[];
+  const split=(a,b,c,d)=>{const opts=[[[a,b],[c,d]],[[a,c],[b,d]],[[a,d],[b,c]]];let best=null,bc=1e9;
+    for(const [t1,t2] of opts){const cst=get(pc,...t1)**2*10+get(pc,...t2)**2*10+t1.reduce((x,p)=>x+t2.reduce((y,q)=>y+get(oc,p,q)**2*2,0),0);if(cst<bc){bc=cst;best=[t1,t2]}}return [best,bc]};
+  for(let r=0;r<R;r++){
+    const tb={};ids.forEach(i=>tb[i]=rand());
+    let best=null,bc=1e9;
+    for(let t=0;t<400;t++){const pm=[...ids].sort((a,b)=>played[a]-played[b]||tb[a]+rand()*0.5-tb[b]-rand()*0.5).slice(0,courts*4);for(let i=pm.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[pm[i],pm[j]]=[pm[j],pm[i]]}
+      let tot=0,ms=[];for(let c=0;c<courts;c++){const [m,cst]=split(...pm.slice(c*4,c*4+4));tot+=cst;ms.push(m)}
+      if(tot<bc){bc=tot;best=ms}if(bc===0)break}
+    for(const [t1,t2] of best){out.push([r+1,...t1,...t2]);inc(pc,...t1);inc(pc,...t2);for(const p of t1)for(const q of t2)inc(oc,p,q);[...t1,...t2].forEach(p=>played[p]++)}
+  }
+  return out;
+}
+function standings(d){const rec={};d.ents.forEach(e=>rec[e.pid]={w:0,l:0});
+  for(const m of Object.values(d.results)){m.winners.forEach(id=>rec[id]&&rec[id].w++);m.losers.forEach(id=>rec[id]&&rec[id].l++)}
+  const pct=id=>{const x=rec[id];return x.w+x.l?x.w/(x.w+x.l):0};
+  const ids=Object.keys(rec).sort((a,b)=>pct(b)-pct(a)||rec[b].w-rec[a].w||name(a).localeCompare(name(b)));
+  const groups=[];for(const id of ids){const g=groups[groups.length-1];if(g&&pct(g[0])===pct(id)&&rec[g[0]].w===rec[id].w)g.push(id);else groups.push([id])}
+  return {rec,groups};
 }
 function compute(){
   const st={},deltas={},tdata={};
   const sorted=[...games].sort((x,y)=>(x.playedAt-y.playedAt)||(x.id<y.id?-1:1));
   const ev=sorted.map(g=>({t:g.playedAt,o:1,g}));
   for(const T of tours){const ents=entries.filter(e=>e.tid===T.id&&players.some(p=>p.id===e.pid)).sort((a,b)=>a.joinedAt-b.joinedAt);
-    const d=tdata[T.id]={T,ents,pot:0,paid:{},prize:{},base:{},seed:null,mult:{},refund:0};
+    const d=tdata[T.id]={T,ents,pot:0,paid:{},prize:{},base:{},place:{},seed:null,mult:{},refund:0,sched:[],results:{},complete:false};
     for(const e of ents)ev.push({t:e.joinedAt,o:0,buy:e,d});
-    const payT=T.finishedAt?Math.max(T.finishedAt,...ents.map(e=>e.joinedAt)):null;
+    const started=T.startsAt<=Date.now()||T.finishedAt;
+    if(started&&ents.length>=4){const set=new Set(ents.map(e=>e.pid)),ok=m=>Array.isArray(m)&&m.length===5&&m.slice(1).every(x=>set.has(x))&&new Set(m.slice(1)).size===4;
+      d.sched=Array.isArray(T.schedule)&&T.schedule.length&&T.schedule.every(ok)?T.schedule:makeSchedule(T.id,ents.map(e=>e.pid));d.stored=d.sched===T.schedule;
+      for(const m of tmatches.filter(m=>m.tid===T.id)){const sm=d.sched[m.no-1];if(!sm||d.results[m.no])continue;const four=new Set(sm.slice(1));
+        if(m.winners.length===2&&m.losers.length===2&&[...m.winners,...m.losers].every(x=>four.has(x))&&(m.winners.join()===sm.slice(1,3).join()||m.winners.join()===sm.slice(3,5).join()))d.results[m.no]=m}
+      d.complete=d.sched.length>0&&Object.keys(d.results).length===d.sched.length;d.st=standings(d)}
+    d.cancelled=started&&ents.length<4;
+    const autoT=!T.finishedAt&&d.complete?Math.max(...Object.values(d.results).map(m=>m.at)):null;
+    const payT=d.cancelled?null:T.finishedAt?Math.max(T.finishedAt,...ents.map(e=>e.joinedAt)):autoT;d.done=!!payT;d.auto=!!autoT;
     if(payT||T.startsAt<=Date.now())ev.push({t:Math.min(T.startsAt,payT??Infinity),o:1.5,seed:d});
     if(payT)ev.push({t:payT,o:2,pay:d})}
   ev.sort((a,b)=>(a.t-b.t)||(a.o-b.o));
@@ -291,12 +354,13 @@ function compute(){
   const S=id=>st[id]||(st[id]={r:START,w:0,l:0,s:0,best:0});
   for(const e of ev){
     if(e.buy){const id=e.buy.pid,d=e.d,amt=Math.max(1,Math.round(S(id).r*d.T.pct/100));d.paid[id]=amt;d.pot+=amt;S(id).r-=amt;(hist[id]||(hist[id]=[])).push({t:e.t,r:st[id].r,d:-amt,tour:d.T});continue}
-    if(e.seed){const d=e.seed,cap=d.T.potCap;
+    if(e.seed){const d=e.seed,cap=d.cancelled?0:d.T.potCap;
       if(d.pot>cap){const f=cap/d.pot;d.refund=1-f;for(const id of Object.keys(d.paid)){const back=d.paid[id]*(1-f);d.paid[id]-=back;S(id).r+=back;(hist[id]||(hist[id]=[])).push({t:e.t,r:st[id].r,d:back,tour:d.T,refund:true})}d.pot=cap}
       d.seed=Object.fromEntries(d.ents.map(x=>[x.pid,S(x.pid).r+d.paid[x.pid]]));d.mult=bonusMults(d.seed);continue}
-    if(e.pay){const pz=prizes(e.pay.T,e.pay.ents,e.pay.mult,e.pay.paid);e.pay.prize=pz.out;e.pay.base=pz.base;
+    if(e.pay){const d=e.pay,groups=d.auto?d.st.groups:[1,2,3].map(pl=>d.ents.filter(x=>x.place===pl).map(x=>x.pid)).filter(g=>g.length);
+      const pz=prizes(groups,d.mult,d.paid);d.prize=pz.out;d.base=pz.base;d.place=pz.place;
       for(const [id,amt] of Object.entries(e.pay.prize)){S(id).r+=amt;(hist[id]||(hist[id]=[])).push({t:e.t,r:st[id].r,d:amt,tour:e.pay.T,prize:true})}
-      for(const x of e.pay.ents)if(x.place===1){const b=badges[x.pid]||(badges[x.pid]={});if(!b.champ)b.champ=dayKey(e.t);S(x.pid).champ=(S(x.pid).champ||0)+1}
+      for(const x of e.pay.ents)if(d.place[x.pid]===1){const b=badges[x.pid]||(badges[x.pid]={});if(!b.champ)b.champ=dayKey(e.t);S(x.pid).champ=(S(x.pid).champ||0)+1}
       continue}
     const gm=e.g;
     const dk=dayKey(gm.playedAt);
@@ -311,7 +375,7 @@ function compute(){
       pl.d+=dl[id];pl.end=st[id].r;if(win){pl.w++;pl.run++;pl.best=Math.max(pl.best,pl.run)}else{pl.l++;pl.run=0}
       t.games++;if(!t.days.has(dk)){t.days.add(dk);if(t.days.size===5)earn(id,'regular',dk);if(t.days.size===20)earn(id,'veteran',dk)}
       t.lastDay=dk;
-      if(win){if(ew<=0.35){t.gs++;earn(id,'giant',dk)}if(t.ls>=3){t.cb++;earn(id,'comeback',dk)}t.ls=0;
+      if(win){if(ew<=0.35){t.gs++;earn(id,'giant',dk)}t.ls=0;
         t.pw[mate]=(t.pw[mate]||0)+1;if(t.pw[mate]===5)earn(id,'duo',dk);if(st[id].best>=3)earn(id,'streak',dk)}
       else t.ls++;
       t.partners.add(mate);if(t.partners.size===6)earn(id,'social',dk);
@@ -370,11 +434,15 @@ function renderPick(){
   $('save').disabled=!(w.length===2&&l.length===2)||saving||!db;
 }
 function renderGames(){
-  const rec=[...calc.sorted].reverse().slice(0,30);
+  const tg=tmatches.filter(m=>calc.tdata[m.tid]?.results[m.no]===m).map(m=>({tm:m,playedAt:m.at}));
+  const rec=[...calc.sorted,...tg].sort((a,b)=>a.playedAt-b.playedAt).reverse().slice(0,30);
   if(!rec.length){$('games').innerHTML='<p class="note">No games logged yet.</p>';return}
   const d=calc.deltas;
   const side=(ids,gid)=>ids.map(id=>`<span>${esc(name(id))} <span class="num ${d[gid][id]>=0?'up':'down'}">${fmt(d[gid][id])}</span></span>`).join(' & ');
-  $('games').innerHTML=rec.map(g=>`<div class="game"><div><div class="who"><b>Won:</b> ${side(g.winners,g.id)}</div>
+  const tline=x=>{const m=x.tm,T=calc.tdata[m.tid].T,tm=t=>t.map(id=>`<span>${esc(name(id))}</span>`).join(' & ');
+    return `<div class="game"><div><div class="sub" style="font-weight:600">${esc(T.name)} · match ${m.no} · no rating change</div><div class="who"><b>Won:</b> ${tm(m.winners)}</div><div class="who"><b>Lost:</b> ${tm(m.losers)}</div>
+      <div class="when">${esc(new Date(m.at).toLocaleString([], {weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</div></div></div>`};
+  $('games').innerHTML=rec.map(g=>g.tm?tline(g):`<div class="game"><div><div class="who"><b>Won:</b> ${side(g.winners,g.id)}</div>
     <div class="who"><b>Lost:</b> ${side(g.losers,g.id)}</div>
     ${g.score?`<div class="gx">Score: <b>${esc(g.score)}</b></div>`:''}
     ${editing===g.id?`<form class="ed" data-g="${esc(g.id)}"><div class="sn"><input name="score" maxlength="20" placeholder="Score, e.g. 11–7" value="${esc(g.score)}" autocomplete="off"></div>
@@ -441,13 +509,14 @@ $('games').addEventListener('submit',async e=>{
 const TABS=['log','rankings','daily','games','tourneys'];
 function show(t){
   if(t==='teams'){t='log';$('fair').open=true}
-  const prof=/^p-[0-9a-f-]{36}$/.test(t);
-  if(!prof&&!TABS.includes(t))t='log';
-  cur=t;const nt=prof?'rankings':t;
+  const prof=/^p-[0-9a-f-]{36}$/.test(t),tdet=/^t-[0-9a-zA-Z-]{1,40}$/.test(t);
+  if(!prof&&!tdet&&!TABS.includes(t))t='log';
+  cur=t;const nt=prof?'rankings':tdet?'tourneys':t;
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===nt));
-  $('tab-log').hidden=$('tab-join').hidden=$('tab-fair').hidden=t!=='log';$('tab-rankings').hidden=t!=='rankings';$('tab-games').hidden=t!=='games';$('tab-daily').hidden=t!=='daily';$('tab-tourneys').hidden=t!=='tourneys';
+  $('tab-log').hidden=$('tab-join').hidden=$('tab-fair').hidden=t!=='log';$('tab-rankings').hidden=t!=='rankings';$('tab-games').hidden=t!=='games';$('tab-daily').hidden=t!=='daily';$('tab-tourneys').hidden=nt!=='tourneys';
   $('tab-profile').hidden=!prof;
   if(prof&&calc)renderProfile(t.slice(2));
+  if(nt==='tourneys'&&calc)renderTourneys();
 }
 const go=t=>{if(location.hash!=='#'+t)location.hash=t;else show(t);window.scrollTo(0,0)};
 $('rows').addEventListener('click',e=>{const r=e.target.closest('.row');if(r)go('p-'+r.dataset.id)});
@@ -503,7 +572,7 @@ function renderProfile(id){
     <h3>Head-to-head</h3><div class="tags">${tag('Most wins against',easy)}${tag('Toughest opponent',tough)}</div>${table(opps,'Opponent')}
     ${(()=>{const tr=h.filter(x=>x.tour),ids=[...new Set(tr.map(x=>x.tour.id))];if(!ids.length)return '';
       return '<h3>Tournaments</h3>'+ids.reverse().map(tid=>{const d=c.tdata[tid],net=tr.filter(x=>x.tour.id===tid).reduce((a,x)=>a+x.d,0),me=d.ents.find(e=>e.pid===id);
-        return `<div class="game"><div><div class="who"><b>${esc(d.T.name)}</b></div><div class="when">${d.T.finishedAt?(me?.place?PLACE[me.place]+' place':'Out of the money'):'Entered · buy-in '+Math.round(d.paid[id]||0)}</div></div><div class="num ${net>=0?'up':'down'}" style="font-weight:700">${fmt(net)}</div></div>`}).join('')})()}
+        return `<div class="game"><div><div class="who"><b>${esc(d.T.name)}</b></div><div class="when">${d.done||d.cancelled?(d.cancelled?'Cancelled':d.place[id]?PLACE[d.place[id]]+' place':'Out of the money'):'Entered · buy-in '+Math.round(d.paid[id]||0)}</div></div><div class="num ${net>=0?'up':'down'}" style="font-weight:700">${fmt(net)}</div></div>`}).join('')})()}
     <h3>Recent games</h3>${hg.length?[...hg].reverse().slice(0,10).map(x=>{const g=x.g,win=g.winners.includes(id),mine=win?g.winners:g.losers,th=win?g.losers:g.winners;
       return `<div class="game"><div><div class="who"><b>${win?'Won':'Lost'}</b> with ${esc(name(mine.find(m=>m!==id)))} vs ${th.map(t=>esc(name(t))).join(' & ')}</div><div class="when">${esc(new Date(g.playedAt).toLocaleDateString([], {month:'short',day:'numeric'}))}${g.score?' · '+esc(g.score):''}</div></div><div class="num ${x.d>=0?'up':'down'}" style="font-weight:700">${fmt(x.d)}</div></div>`}).join(''):'<p class="note">No games yet.</p>'}`;
   if(h.length)drawChart($('pchart'),[START,...h.map(x=>x.r)]);
@@ -572,40 +641,109 @@ const PLACE={1:'1st',2:'2nd',3:'3rd'};
 const multTag=m=>m==null?'':`<span class="sub ${m>1.005?'up':m<0.995?'down':''}" style="font-weight:700">×${m.toFixed(2)}</span>`;
 const whenF=t=>new Date(t).toLocaleString([], {weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 const rOf=id=>(calc.st[id]||{r:START}).r;
+let openDet=new Set();
 function renderTourneys(){
+  openDet=new Set([...document.querySelectorAll('#tourneys details[data-k]')].filter(x=>x.open).map(x=>x.dataset.k));
   const now=Date.now(),list=Object.values(calc.tdata);
-  if(!list.length){$('tourneys').innerHTML='<p class="note">No tournaments yet. Kingston will add them here.</p>';return}
-  const stage=T=>T.finishedAt?2:T.startsAt>now?0:1;
-  list.sort((a,b)=>stage(a.T)-stage(b.T)||(stage(a.T)===2?b.T.finishedAt-a.T.finishedAt:a.T.startsAt-b.T.startsAt));
-  const nm=id=>esc(name(id));
-  $('tourneys').innerHTML=list.map(d=>{const T=d.T,sg=stage(T),inIds=d.ents.map(e=>e.pid),msg=tmsg[T.id]||'';
-    const status=sg===0?`<span class="chip">Open to join</span>`:sg===1?`<span class="chip new">In progress</span>`:`<span class="chip new">Finished</span>`;
+  const stage=d=>d.done||d.cancelled?2:d.T.startsAt>now?0:1;
+  list.sort((a,b)=>stage(a)-stage(b)||(stage(a)===2?b.T.startsAt-a.T.startsAt:a.T.startsAt-b.T.startsAt));
+  const nm=id=>esc(name(id)),team=t=>t.map(nm).join(' & ');
+  const detail=cur.startsWith('t-')?calc.tdata[cur.slice(2)]:null;
+  if(!detail){$('tourneys').innerHTML=tList(list,stage);saveSchedules();return}
+  $('tourneys').innerHTML='<button class="back" data-tback>‹ Tournaments</button>'+[detail].map(d=>{const T=d.T,sg=stage(d),inIds=d.ents.map(e=>e.pid),msg=tmsg[T.id]||'';
+    const status=sg===0?`<span class="chip">Open to join</span>`:sg===1?`<span class="chip">Playing now</span>`:d.cancelled?`<span class="chip new">Cancelled</span>`:`<span class="chip new">Finished</span>`;
     const head=`<div class="dh"><h3>${esc(T.name)}${status}</h3><span class="sub">${esc(whenF(T.startsAt))}</span></div>
-      <div class="tstats"><div><b>${T.pct}%</b><span>Buy-in</span></div><div><b>${d.ents.length}</b><span>Players</span></div><div><b>${Math.round(d.pot)}</b><span>Pot (max ${T.potCap})</span></div></div>
-      ${d.over?`<p class="note">The pot is full. Everyone gets back the extra over ${T.potCap} when it starts.</p>`:d.refund>0?`<p class="note">The pot hit its ${T.potCap}-point max, so everyone got ${Math.round(d.refund*100)}% of their buy-in back.</p>`:''}
+      ${d.cancelled?`<p class="note">Fewer than 4 players joined, so it was cancelled and everyone got their points back.</p>`:`<div class="tstats"><div><b>${T.pct}%</b><span>Buy-in</span></div><div><b>${d.ents.length}</b><span>Players</span></div><div><b>${Math.round(d.pot)}</b><span>Pot (max ${T.potCap})</span></div></div>`}
+      ${d.over?`<p class="note">The pot is full. Everyone gets back the extra over ${T.potCap} when it starts.</p>`:d.refund>0&&!d.cancelled?`<p class="note">The pot hit its ${T.potCap}-point max, so everyone got ${Math.round(d.refund*100)}% of their buy-in back.</p>`:''}
       ${T.details?`<p class="note">${esc(T.details)}</p>`:''}`;
-    if(sg===2){const pr=d.prize,rows=[...d.ents].sort((a,b)=>(a.place||9)-(b.place||9)).map(e=>({pl:e.place,id:e.pid,amt:pr[e.pid]||0}));
-      return `<div class="day">${head}<table class="rec"><thead><tr><th>Place</th><th>Player</th><th class="n">Bonus</th><th class="n">Prize</th><th class="n">Net</th></tr></thead><tbody>${rows.map(x=>{const net=x.amt-(d.paid[x.id]||0);return `<tr><td>${PLACE[x.pl]||'–'}</td><td>${nm(x.id)}</td><td class="n">${multTag(d.mult[x.id])}</td><td class="n">${x.pl?Math.round(x.amt):'–'}</td><td class="n ${net>=0?'up':'down'}">${fmt(net)}</td></tr>`}).join('')}</tbody></table>
-        ${tres===T.id?resForm(d):`<button class="lnk" data-tres="${esc(T.id)}">Change results (admin)</button>`}</div>`}
+    if(d.cancelled)return `<div class="day">${head}</div>`;
+    const played=Object.keys(d.results).length>0,sched=d.sched.length&&(sg<2||played)?schedHtml(d,sg):'';
+    if(sg===2){const pr=d.prize,rows=[...d.ents].sort((a,b)=>(d.place[a.pid]||9)-(d.place[b.pid]||9)||((d.st?.rec[b.pid]?.w||0)-(d.st?.rec[a.pid]?.w||0))).map(e=>({pl:d.place[e.pid],id:e.pid,amt:pr[e.pid]||0}));
+      const hasWL=d.st&&played,wl=id=>hasWL?`${d.st.rec[id].w}–${d.st.rec[id].l}`:'';
+      return `<div class="day">${head}<table class="rec"><thead><tr><th>Place</th><th>Player</th>${hasWL?'<th class="n">W–L</th>':''}<th class="n">Bonus</th><th class="n">Prize</th><th class="n">Net</th></tr></thead><tbody>${rows.map(x=>{const net=x.amt-(d.paid[x.id]||0);return `<tr><td>${PLACE[x.pl]||'–'}</td><td>${nm(x.id)}</td>${hasWL?`<td class="n">${wl(x.id)}</td>`:''}<td class="n">${multTag(d.mult[x.id])}</td><td class="n">${x.pl?Math.round(x.amt):'–'}</td><td class="n ${net>=0?'up':'down'}">${fmt(net)}</td></tr>`}).join('')}</tbody></table>
+        ${sched}${tres===T.id?resForm(d):`<button class="lnk" data-tres="${esc(T.id)}">Change results (admin)</button>`}</div>`}
     const shares=[1,2,3].map(pl=>`<div><b>${Math.round(d.pot*SPLIT[pl-1])}</b><span>${PLACE[pl]} · ${Math.round(SPLIT[pl-1]*100)}%</span></div>`).join('');
-    const who=d.ents.length?`<div class="tags">${d.ents.map(e=>`<div class="tag who2" style="gap:6px">${av(e.pid,'sm')}<span>${nm(e.pid)} <span class="sub">−${Math.round(d.paid[e.pid]||0)}</span></span>${multTag(d.mult[e.pid])}${sg===0?`<button class="lnk" data-leave="${esc(T.id)}|${esc(e.pid)}" aria-label="Remove ${nm(e.pid)}">✕</button>`:''}</div>`).join('')}</div>`:'<p class="note">Nobody has joined yet.</p>';
-    let join='';
-    if(sg===0){const opts=[...players].filter(p=>!inIds.includes(p.id)).sort((a,b)=>a.name.localeCompare(b.name));
-      join=`<form class="tj" data-t="${esc(T.id)}"><div class="add" style="flex-wrap:wrap"><select name="pid" style="flex:1 1 160px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:16px Barlow,sans-serif;padding:0 8px">
-        <option value="">Who's joining?</option>${opts.map(p=>{const r=rOf(p.id);return `<option value="${esc(p.id)}">${esc(p.name)} (pays ${Math.max(1,Math.round(r*T.pct/100))})</option>`}).join('')}</select>
+    const prizeBox=`<h3 style="margin-top:6px">Prizes</h3><div class="tstats">${shares}</div><p class="note">Before the underdog bonus${sg===0?'. Each player’s bonus is shown next to their name and updates until the start':''}.</p>`;
+    if(sg===1){const g=d.st.groups,pz=prizes(g,d.mult,d.paid);let pos=1;const rk={};g.forEach(x=>{x.forEach(id=>rk[id]=pos);pos+=x.length});
+      const order=g.flat(),done=Object.keys(d.results).length;
+      return `<div class="day">${head}${prizeBox}<h3>Standings</h3><p class="note">${done} of ${d.sched.length} matches played. Most wins takes 1st. Ties split the prizes for the places they cover.</p>
+        <table class="rec"><thead><tr><th>#</th><th>Player</th><th class="n">W–L</th><th class="n">Bonus</th><th class="n">Prize now</th></tr></thead><tbody>${order.map(id=>`<tr><td>${rk[id]}</td><td>${nm(id)}</td><td class="n">${d.st.rec[id].w}–${d.st.rec[id].l}</td><td class="n">${multTag(d.mult[id])}</td><td class="n">${pz.out[id]?Math.round(pz.out[id]):'–'}</td></tr>`).join('')}</tbody></table>
+        ${sched}
+        ${tres===T.id?resForm(d,pz.place):`<button class="lnk" data-tres="${esc(T.id)}">End early with these standings (admin)</button>`}</div>`}
+    const who=d.ents.length?`<div class="tags">${d.ents.map(e=>`<div class="tag who2" style="gap:6px">${av(e.pid,'sm')}<span>${nm(e.pid)} <span class="sub">−${Math.round(d.paid[e.pid]||0)}</span></span>${multTag(d.mult[e.pid])}<button class="lnk" data-leave="${esc(T.id)}|${esc(e.pid)}" aria-label="Remove ${nm(e.pid)}">✕</button></div>`).join('')}</div>`:'<p class="note">Nobody has joined yet.</p>';
+    const opts=[...players].filter(p=>!inIds.includes(p.id)).sort((a,b)=>a.name.localeCompare(b.name));
+    const n=d.ents.length,nm2=n>=4?makeSchedule(T.id,inIds).length:0;
+    const join=`<form class="tj" data-t="${esc(T.id)}"><div class="add" style="flex-wrap:wrap"><select name="pid" style="flex:1 1 160px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:16px Barlow,sans-serif;padding:0 8px">
+        <option value="">Who's joining?</option>${opts.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} (pays ${Math.max(1,Math.round(rOf(p.id)*T.pct/100))})</option>`).join('')}</select>
         <button class="go" type="submit">Join (${T.pct}% of rating)</button></div><div class="status">${esc(msg)}</div></form>
-        <p class="note" style="margin-top:6px">Joining and leaving close ${esc(whenF(T.startsAt))}.</p>`}
-    else join=`${tres===T.id?resForm(d):`<button class="lnk" data-tres="${esc(T.id)}">Record results (admin)</button>`}`;
-    return `<div class="day">${head}<h3 style="margin-top:6px">Prizes</h3><div class="tstats">${shares}</div><p class="note">Before the underdog bonus. Each player's bonus is shown next to their name${sg===0?' and updates until the start':''}.</p><h3>Players</h3>${who}${join}</div>`}).join('');
+        <p class="note" style="margin-top:6px">Joining and leaving close ${esc(whenF(T.startsAt))}. ${n>=4?`With ${n} players it’s ${nm2} matches, about ${Math.round(nm2*4/n)} games each.`:'It needs at least 4 players.'}</p>`;
+    return `<div class="day">${head}${prizeBox}<h3>Players</h3>${who}${join}</div>`}).join('');
+  saveSchedules();
 }
-function resForm(d){const T=d.T;
-  return `<form class="tr" data-t="${esc(T.id)}"><p class="note">Pick each player's finish. If a team wins a place, give both partners that place.</p>
+const ago=ms=>{const m=Math.max(0,Math.round(ms/6e4)),d=Math.floor(m/1440),h=Math.floor(m%1440/60);return d?`${d}d ${h}h`:h?`${h}h ${m%60}m`:`${m}m`};
+function tList(list,stage){
+  const now=Date.now(),nm=id=>esc(name(id));
+  if(!list.length)return '<h2>Tournaments</h2><p class="note">No tournaments yet. Kingston will add them here.</p>';
+  const feat=list.find(d=>stage(d)===1)||list.find(d=>stage(d)===0);
+  const champ=d=>Object.keys(d.place).filter(id=>d.place[id]===1);
+  const tile=d=>{const T=d.T,sg=stage(d),w=sg===2&&!d.cancelled?champ(d):[];
+    return `<button class="ttile" data-topen="${esc(T.id)}"><span class="ttn">${esc(T.name)}</span>
+      <span class="ttb"><b>${T.pct}%</b><i>buy-in</i></span>
+      <span class="tts">${d.cancelled?'Cancelled':sg===2?(w.length?'🏆 '+w.map(nm).join(' & '):'Finished'):sg===1?'Playing now':esc(dayLabel(dayKey(T.startsAt),{weekday:'short',month:'short',day:'numeric'}))}</span><span class="ttc">›</span></button>`};
+  let h='';
+  if(feat){const T=feat.T,sg=stage(feat),done=Object.keys(feat.results).length,top=Math.round(feat.pot*SPLIT[0]);
+    h+=`<button class="tfeat" data-topen="${esc(T.id)}"><span class="tfl">${sg===1?'Playing now':'Next tournament'}</span><span class="tfn">${esc(T.name)}</span>
+      <span class="tft">${sg===1?`${done} of ${feat.sched.length} matches played`:`Starts in ${ago(T.startsAt-now)}`}</span>
+      <span class="tfs"><span><b>${T.pct}%</b>buy-in</span><span><b>${feat.ents.length}</b>players</span><span><b>${top}</b>top prize</span></span><span class="tfgo">${sg===0?'Join':'View'} ›</span></button>`}
+  const up=list.filter(d=>d!==feat&&stage(d)<2),past=list.filter(d=>stage(d)===2);
+  if(up.length)h+=`<div class="tbanner">Upcoming</div>${up.map(tile).join('')}`;
+  if(past.length)h+=`<div class="tbanner">Past</div>${past.map(tile).join('')}`;
+  const fin=list.filter(d=>stage(d)===2&&!d.cancelled);
+  if(fin.length){const L={};for(const d of fin)for(const e of d.ents){const x=L[e.pid]||(L[e.pid]={t:0,pod:0,net:0,n:0});x.n++;x.net+=(d.prize[e.pid]||0)-(d.paid[e.pid]||0);if(d.place[e.pid]===1)x.t++;if(d.place[e.pid])x.pod++}
+    const rows=Object.entries(L).sort((a,b)=>b[1].t-a[1].t||b[1].pod-a[1].pod||b[1].net-a[1].net);
+    h+=`<div class="tbanner">Champions</div><table class="rec"><thead><tr><th>Player</th><th class="n">Wins</th><th class="n">Top 3</th><th class="n">Played</th><th class="n">Net</th></tr></thead><tbody>${rows.map(([id,x])=>`<tr><td>${nm(id)}</td><td class="n">${x.t}</td><td class="n">${x.pod}</td><td class="n">${x.n}</td><td class="n ${x.net>=0?'up':'down'}">${fmt(x.net)}</td></tr>`).join('')}</tbody></table>`}
+  return h;
+}
+function schedHtml(d,sg){const T=d.T,nm=id=>esc(name(id)),team=t=>t.map(nm).join(' & ');
+  const rounds={};d.sched.forEach((m,i)=>(rounds[m[0]]||(rounds[m[0]]=[])).push([i+1,m]));
+  const ids=d.ents.map(e=>e.pid);
+  const card=([no,m])=>{const r=d.results[no],t1=m.slice(1,3),t2=m.slice(3,5),key=T.id+'|'+no;
+    if(r)return `<div class="split"><div class="sub">Match ${no}</div><div class="vs"><span${r.winners.join()===t1.join()?' class="up"':''}>${team(t1)}${r.winners.join()===t1.join()?' ✓':''}</span><span>vs</span><span${r.winners.join()===t2.join()?' class="up"':''}>${team(t2)}${r.winners.join()===t2.join()?' ✓':''}</span></div>
+      ${tarm===key+'|undo'?`<form class="tu pw" data-t="${esc(T.id)}" data-no="${no}"><label>Admin password to undo this result</label><div class="add"><input name="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="Password"><button class="go" type="submit">Undo</button><button class="sec" type="button" data-tcancel>Cancel</button></div><div class="status">${esc(tmsg[key]||'')}</div></form>`
+      :`<button class="lnk" data-tundo="${esc(key)}">Undo (admin)</button>`}</div>`;
+    if(sg!==1)return `<div class="split"><div class="sub">Match ${no} · not played</div><div class="vs"><span>${team(t1)}</span><span>vs</span><span>${team(t2)}</span></div></div>`;
+    const arm=tarm&&tarm.startsWith(key+'|w')?tarm.slice(-1):null;
+    return `<div class="split best"><div class="sub">Match ${no}</div><div class="vs"><span>${team(t1)}</span><span>vs</span><span>${team(t2)}</span></div>
+      <div class="acts"><button data-twin="${esc(key)}|1"${arm==='1'?' style="border-color:var(--up);color:var(--up)"':''}>${arm==='1'?'Tap again to confirm':team(t1)+' won'}</button><button data-twin="${esc(key)}|2"${arm==='2'?' style="border-color:var(--up);color:var(--up)"':''}>${arm==='2'?'Tap again to confirm':team(t2)+' won'}</button></div>
+      <div class="status">${esc(tmsg[key]||'')}</div></div>`};
+  const rnd=r=>{const ms=rounds[r],inR=new Set(ms.flatMap(([,m])=>m.slice(1))),out=ids.filter(x=>!inR.has(x));
+    return `<h3>Round ${r}</h3>${ms.map(card).join('')}${out.length?`<p class="note">Sitting out: ${out.map(nm).join(', ')}</p>`:''}`};
+  const rs=Object.keys(rounds).map(Number),cur=rs.find(r=>rounds[r].some(([no])=>!d.results[no]));
+  if(sg===1&&cur!=null){const later=rs.filter(r=>r!==cur);
+    return `<h3>Up next</h3><p class="note">Play these, then tap who won. No score needed.</p>${rnd(cur)}<details data-k="${esc(T.id)}"${openDet.has(T.id)?' open':''}><summary>Full schedule (${rs.length} rounds)</summary>${later.map(rnd).join('')}</details>`}
+  return `<details data-k="${esc(T.id)}"${openDet.has(T.id)?' open':''}><summary>All matches (${d.sched.length})</summary>${rs.map(rnd).join('')}</details>`;
+}
+function saveSchedules(){if(!db)return;for(const d of Object.values(calc.tdata))if(d.sched.length&&!d.stored&&!d.done&&!schedSaving[d.T.id]){schedSaving[d.T.id]=1;
+  db.rpc('save_schedule',{t_id:d.T.id,sched:d.sched}).then(()=>{},()=>{})}}
+function resForm(d,pre){const T=d.T;pre=pre||d.place||{};
+  return `<form class="tr" data-t="${esc(T.id)}"><p class="note">Pick each player's finish. Players given the same place tie and split the prizes for the places they cover.</p>
     ${d.ents.map(e=>`<div class="add" style="align-items:center"><span style="flex:1">${esc(name(e.pid))}</span><select name="${esc(e.pid)}" style="min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:16px Barlow,sans-serif">
-      <option value="">No prize</option>${[1,2,3].map(pl=>`<option value="${pl}"${e.place===pl?' selected':''}>${PLACE[pl]}</option>`).join('')}</select></div>`).join('')}
+      <option value="">No prize</option>${[1,2,3].map(pl=>`<option value="${pl}"${pre[e.pid]===pl?' selected':''}>${PLACE[pl]}</option>`).join('')}</select></div>`).join('')}
     <div class="pw"><label>Admin password</label><div class="add"><input name="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="Password"><button class="go" type="submit">Save results</button><button class="sec" type="button" data-trcancel>Cancel</button></div>
     <div class="status">${esc(tmsg[T.id]||'')}</div></div></form>`}
 $('tourneys').addEventListener('click',async e=>{
+  const op=e.target.closest('[data-topen]');if(op){go('t-'+op.dataset.topen);return}
+  if(e.target.closest('[data-tback]')){go('tourneys');return}
   const r=e.target.closest('[data-tres]');if(r){tres=r.dataset.tres;tmsg[tres]='';renderTourneys();return}
+  if(e.target.closest('[data-tcancel]')){tarm=null;renderTourneys();return}
+  const u=e.target.closest('[data-tundo]');if(u){tarm=u.dataset.tundo+'|undo';renderTourneys();document.querySelector('form.tu input')?.focus();return}
+  const w=e.target.closest('[data-twin]');if(w&&db){const [tid,no,side]=w.dataset.twin.split('|'),key=tid+'|'+no;
+    if(tarm!==key+'|w'+side){tarm=key+'|w'+side;renderTourneys();return}
+    tarm=null;const m=calc.tdata[tid]?.sched[+no-1];if(!m)return;const t1=m.slice(1,3),t2=m.slice(3,5),[wn,ls]=side==='1'?[t1,t2]:[t2,t1];
+    tmsg[key]='Saving…';renderTourneys();
+    try{const {error}=await db.from('tournament_matches').insert({tournament_id:tid,match_no:+no,winners:wn,losers:ls});if(error)throw error;tmsg[key]='';await refresh()}
+    catch(err){tmsg[key]=err?.code==='23505'?'Someone already saved this match.':'Could not save ('+(err?.message||err)+').';await refresh().catch(()=>renderTourneys())}
+    return}
   if(e.target.closest('[data-trcancel]')){tres=null;renderTourneys();return}
   const lv=e.target.closest('[data-leave]');if(lv&&db){const [tid,pid]=lv.dataset.leave.split('|');
     if(!confirmLeave(lv,pid))return;
@@ -620,6 +758,13 @@ $('tourneys').addEventListener('submit',async e=>{
     st.textContent='Joining…';
     try{const {error}=await db.from('tournament_entries').insert({tournament_id:tid,player_id:pid});if(error)throw error;tmsg[tid]=`${name(pid)} is in! ${Math.max(1,Math.round(rOf(pid)*d.T.pct/100))} points went into the pot.`;await refresh()}
     catch(err){tmsg[tid]=err?.code==='23505'?'Already joined.':err?.code==='42501'?'Joining is closed for this tournament.':'Could not join ('+(err?.message||err)+').';renderTourneys()}
+    return}
+  if(f.classList.contains('tu')){const pin=f.elements.pin.value,no=+f.dataset.no,key=tid+'|'+no;if(!pin)return;
+    const m=d.results[no];if(!m)return;st.textContent='Checking…';
+    try{const {data,error}=await db.rpc('undo_tournament_match',{match_id:m.id,pin});if(error)throw error;
+      if(data!==true){tmsg[key]='Wrong password. Too many wrong tries locks it for 15 minutes.';renderTourneys();return}
+      tarm=null;tmsg[key]='';await refresh()}
+    catch(err){tmsg[key]='Could not undo ('+(err?.message||err)+').';renderTourneys()}
     return}
   if(f.classList.contains('tr')){const pin=f.elements.pin.value,by={1:[],2:[],3:[]};
     for(const x of d.ents){const v=f.elements[x.pid]?.value;if(v)by[v].push(x.pid)}
@@ -637,10 +782,11 @@ addEventListener('hashchange',()=>show(location.hash.slice(1)));
 show(location.hash.slice(1));
 calc=compute();render();
 async function refresh(){
-  const [p,g,tt,te]=await Promise.all([db.from('players').select('*').order('created_at'),db.from('games').select('*').order('played_at').limit(10000),
-    db.from('tournaments').select('*').order('starts_at'),db.from('tournament_entries').select('*').limit(10000)]);
+  const [p,g,tt,te,tm]=await Promise.all([db.from('players').select('*').order('created_at'),db.from('games').select('*').order('played_at').limit(10000),
+    db.from('tournaments').select('*').order('starts_at'),db.from('tournament_entries').select('*').limit(10000),db.from('tournament_matches').select('*').limit(10000)]);
   if(p.error||g.error)throw p.error||g.error;
-  tours=(tt.error?[]:tt.data).map(r=>({id:r.id,name:String(r.name||'Tournament'),pct:Math.min(50,Math.max(0,+r.buy_in_pct||0)),potCap:r.pot_cap>0?+r.pot_cap:POT_CAP,startsAt:Date.parse(r.starts_at),details:String(r.details||''),finishedAt:r.finished_at?Date.parse(r.finished_at):null})).filter(T=>!isNaN(T.startsAt));
+  tours=(tt.error?[]:tt.data).map(r=>({id:r.id,name:String(r.name||'Tournament'),pct:Math.min(50,Math.max(0,+r.buy_in_pct||0)),potCap:r.pot_cap>0?+r.pot_cap:POT_CAP,schedule:Array.isArray(r.schedule)?r.schedule:null,startsAt:Date.parse(r.starts_at),details:String(r.details||''),finishedAt:r.finished_at?Date.parse(r.finished_at):null})).filter(T=>!isNaN(T.startsAt));
+  tmatches=(tm?.error||!tm?[]:tm.data).map(r=>({id:r.id,tid:r.tournament_id,no:+r.match_no,winners:r.winners||[],losers:r.losers||[],at:Date.parse(r.created_at)})).filter(m=>!isNaN(m.at));
   entries=(te.error?[]:te.data).map(r=>({tid:r.tournament_id,pid:r.player_id,joinedAt:Date.parse(r.joined_at),place:r.place==null?null:+r.place})).filter(e=>!isNaN(e.joinedAt));
   players=p.data.map(r=>({id:r.id,name:String(r.name||'Player'),avatar:typeof r.avatar_url==='string'&&r.avatar_url.startsWith(SUPABASE_URL+'/storage/')?r.avatar_url:''}));
   games=g.data.map(r=>({id:r.id,winners:r.winners,losers:r.losers,playedAt:Date.parse(r.played_at),score:String(r.score||'')})).filter(valid);
@@ -657,7 +803,7 @@ else{
   db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
   load();renderPick();
   const soon=()=>{clearTimeout(tick);tick=setTimeout(load,300)};
-  db.channel('ladder').on('postgres_changes',{event:'*',schema:'public',table:'games'},soon).on('postgres_changes',{event:'*',schema:'public',table:'players'},soon).on('postgres_changes',{event:'*',schema:'public',table:'tournaments'},soon).on('postgres_changes',{event:'*',schema:'public',table:'tournament_entries'},soon).subscribe();
+  db.channel('ladder').on('postgres_changes',{event:'*',schema:'public',table:'games'},soon).on('postgres_changes',{event:'*',schema:'public',table:'players'},soon).on('postgres_changes',{event:'*',schema:'public',table:'tournaments'},soon).on('postgres_changes',{event:'*',schema:'public',table:'tournament_entries'},soon).on('postgres_changes',{event:'*',schema:'public',table:'tournament_matches'},soon).subscribe();
   setInterval(()=>{if(!document.hidden)load()},60000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
 }
