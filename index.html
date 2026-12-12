@@ -34,8 +34,8 @@ header{background:var(--court);color:#fff;padding:calc(18px + env(safe-area-inse
 .logo{width:1.15em;height:1.15em;border-radius:22%;box-shadow:0 0 0 2px rgba(255,255,255,.85);flex:none}
 header::after{content:"";position:absolute;left:0;right:0;bottom:10px;height:3px;background:rgba(255,255,255,.85)}
 body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:var(--court);z-index:6}
-nav{position:sticky;top:env(safe-area-inset-top);overflow-x:auto;z-index:5;background:var(--court);display:flex;gap:6px;padding:8px max(4vw,12px) 10px;box-shadow:0 4px 14px rgba(10,30,60,.18)}
-nav button{flex:1 0 auto;padding:0 10px;min-height:44px;border:0;border-radius:10px;background:rgba(255,255,255,.12);color:#fff;font:700 17px "Barlow Condensed",Barlow,sans-serif;letter-spacing:.01em;cursor:pointer}
+nav{position:sticky;top:env(safe-area-inset-top);overflow-x:auto;z-index:5;background:var(--court);display:flex;gap:5px;padding:8px max(3vw,8px) 10px;box-shadow:0 4px 14px rgba(10,30,60,.18)}
+nav button{flex:1 0 auto;padding:0 8px;min-height:44px;border:0;border-radius:10px;background:rgba(255,255,255,.12);color:#fff;font:700 clamp(15px,4.1vw,17px) "Barlow Condensed",Barlow,sans-serif;letter-spacing:.01em;cursor:pointer}
 nav button[aria-selected=true]{background:var(--ball);color:#1b2400}
 .tab[hidden]{display:none}
 h1{display:flex;align-items:center;gap:12px;margin:0;font-size:clamp(34px,6vw,52px);line-height:1.05;font-weight:800;position:relative;z-index:1}
@@ -119,6 +119,7 @@ table.rec th{font-size:13px;color:var(--mute);font-weight:600;border-top:0}table
 .day{border-top:1px solid var(--line);padding:12px 0}.day:first-child{border-top:0;padding-top:0}
 .dh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.dh h3{margin:0 0 6px}
 .recap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:6px 0 10px;font-size:15px}.recap dt{color:var(--mute);font-size:14px}.recap dd{margin:0}
+.tstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:6px;margin:8px 0}.tstats div{background:color-mix(in srgb,var(--line) 45%,transparent);border-radius:10px;padding:6px 8px;text-align:center}.tstats b{display:block;font:800 24px/1.1 "Barlow Condensed",sans-serif}.tstats span{font-size:12px;color:var(--mute)}
 .oddsbox{margin:0 0 12px}.oddsbox b{font-size:15px}
 .av{flex:none;width:40px;height:40px;border-radius:50%;display:inline-grid;place-items:center;overflow:hidden;color:#fff;font:700 15px Barlow,sans-serif;background:var(--line)}
 .av img{width:100%;height:100%;object-fit:cover;display:block}.av.sm{width:26px;height:26px;font-size:11px;margin:-4px 8px -4px -6px;vertical-align:middle}.av.lg{width:72px;height:72px;font-size:26px}
@@ -142,6 +143,7 @@ details li{margin-bottom:6px}
   <button role="tab" data-tab="rankings" aria-selected="false">Rankings</button>
   <button role="tab" data-tab="daily" aria-selected="false">Daily</button>
   <button role="tab" data-tab="games" aria-selected="false">Games</button>
+  <button role="tab" data-tab="tourneys" aria-selected="false">Tournaments</button>
 </nav>
 <main>
   <div class="status" id="st">Loading the ladder…</div>
@@ -177,6 +179,16 @@ details li{margin-bottom:6px}
   </section>
   <section class="tab" id="tab-profile" hidden><button class="back" id="back">‹ Rankings</button><div id="prof"></div></section>
   <section class="tab" id="tab-daily" hidden><h2>Daily recap</h2><div id="daily"><p class="note">No games logged yet.</p></div></section>
+  <section class="tab" id="tab-tourneys" hidden><h2>Tournaments</h2><div id="tourneys"><p class="note">No tournaments yet.</p></div>
+    <details><summary>How tournaments work</summary><ul>
+      <li>Each tournament has a buy-in in rating points. Joining takes the buy-in out of your rating and puts it in the pot.</li>
+      <li>You can join or leave until the tournament starts. Leaving gives your points back.</li>
+      <li>The top 3 split the pot: 1st gets 65%, 2nd gets 25%, 3rd gets 10%. Everyone else loses their buy-in.</li>
+      <li>If a team finishes in a place, the partners split that prize.</li>
+      <li>Some tournaments have a rating cap, so only players at or under it can join.</li>
+      <li>Only Kingston can record results (with the admin password).</li>
+    </ul></details>
+  </section>
   <section class="tab" id="tab-games" hidden><h2>Recent games</h2><div id="games"><p class="note">No games logged yet.</p></div>
   </section>
 </main>
@@ -185,7 +197,7 @@ details li{margin-bottom:6px}
 // Paste your Supabase project URL and publishable (anon) key here.
 const SUPABASE_URL="https://ohtbxeeppjegapnqzwlg.supabase.co",SUPABASE_KEY="sb_publishable_t0VIHzKAgIw9qNyg80h5Mw_Y5g7dpIs";
 const START=1000,K=32,STREAK_STEP=0.1,STREAK_CAP=5;
-let cur='log',tsel=[],db=null,players=[],games=[],sel={},calc=null,armed=null,pwMsg='',editing=null,edMsg='',saving=false,loaded={p:false,g:false};
+let cur='log',tsel=[],db=null,players=[],games=[],tours=[],entries=[],tmsg={},tres=null,sel={},calc=null,armed=null,pwMsg='',editing=null,edMsg='',saving=false,loaded={p:false,g:false};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>(n>=0?'+':'−')+Math.abs(Math.round(n));
@@ -230,6 +242,7 @@ const dayDiff=(a,b)=>Math.round((keyDate(b)-keyDate(a))/864e5);
 const dayLabel=(k,opt)=>keyDate(k).toLocaleDateString([], {timeZone:'UTC',...(opt||{weekday:'long',month:'short',day:'numeric'})});
 const BADGES={
   top:{n:'Top Dog',d:()=>'Held the #1 spot'},
+  champ:{n:'Champion',d:(t,s)=>`Won a tournament${s?.champ>1?` (${s.champ}×)`:''}`},
   club:{n:'1100 Club',d:()=>'Reached a 1100 rating'},
   g100:{n:'Centurion',d:()=>'Played 100 games'},
   iron:{n:'Iron Man',d:()=>'Played 8+ games in one day'},
@@ -248,14 +261,32 @@ const BADGES={
 const badgeChips=(id,max)=>{const b=Object.keys(calc.badges[id]||{});if(!b.length)return '';const k=Object.keys(BADGES).filter(x=>b.includes(x));
   return '<div class="bdg">'+k.slice(0,max).map(x=>`<span>${BADGES[x].n}</span>`).join('')+(k.length>max?`<span class="more">+${k.length-max}</span>`:'')+'</div>'};
 const arrow=v=>Math.round(v)===0?'<span class="mv">±0</span>':`<span class="mv ${v>0?'up':'down'}">${v>0?'▲':'▼'} ${Math.abs(Math.round(v))}</span>`;
+const SPLIT=[0.65,0.25,0.10];
+function prizes(T,ents){
+  const pot=T.buyIn*ents.length,used=[1,2,3].filter(pl=>ents.some(e=>e.place===pl)),tot=used.reduce((a,pl)=>a+SPLIT[pl-1],0),out={};
+  for(const pl of used){const who=ents.filter(e=>e.place===pl);for(const e of who)out[e.pid]=pot*SPLIT[pl-1]/tot/who.length}
+  return out;
+}
 function compute(){
-  const st={},deltas={};
+  const st={},deltas={},tdata={};
   const sorted=[...games].sort((x,y)=>(x.playedAt-y.playedAt)||(x.id<y.id?-1:1));
+  const ev=sorted.map(g=>({t:g.playedAt,o:1,g}));
+  for(const T of tours){const ents=entries.filter(e=>e.tid===T.id&&players.some(p=>p.id===e.pid)).sort((a,b)=>a.joinedAt-b.joinedAt);
+    const d=tdata[T.id]={T,ents,pot:T.buyIn*ents.length,prize:T.finishedAt?prizes(T,ents):{},atJoin:{}};
+    for(const e of ents)ev.push({t:e.joinedAt,o:0,buy:e,d});
+    if(T.finishedAt)ev.push({t:Math.max(T.finishedAt,...ents.map(e=>e.joinedAt)),o:2,pay:d})}
+  ev.sort((a,b)=>(a.t-b.t)||(a.o-b.o));
   const days={},dayOrder=[],trk={},badges={},INACT=10;
   const T=id=>trk[id]||(trk[id]={days:new Set(),ls:0,partners:new Set(),pw:{},gs:0,cb:0,mvp:0,games:0,lastDay:null});
   const earn=(id,k,dk)=>{const b=badges[id]||(badges[id]={});if(!b[k]){b[k]=dk;(days[dk].newBadges||(days[dk].newBadges=[])).push([id,k])}};
   const hist={},part={},opp={},add=(o,a,b,win)=>{const x=(o[a]||(o[a]={}));const y=x[b]||(x[b]={w:0,l:0});win?y.w++:y.l++};
-  for(const gm of sorted){
+  const S=id=>st[id]||(st[id]={r:START,w:0,l:0,s:0,best:0});
+  for(const e of ev){
+    if(e.buy){const id=e.buy.pid;e.d.atJoin[id]=S(id).r;S(id).r-=e.d.T.buyIn;(hist[id]||(hist[id]=[])).push({t:e.t,r:st[id].r,d:-e.d.T.buyIn,tour:e.d.T});continue}
+    if(e.pay){for(const [id,amt] of Object.entries(e.pay.prize)){S(id).r+=amt;(hist[id]||(hist[id]=[])).push({t:e.t,r:st[id].r,d:amt,tour:e.pay.T,prize:true})}
+      for(const x of e.pay.ents)if(x.place===1){const b=badges[x.pid]||(badges[x.pid]={});if(!b.champ)b.champ=dayKey(e.t);S(x.pid).champ=(S(x.pid).champ||0)+1}
+      continue}
+    const gm=e.g;
     const dk=dayKey(gm.playedAt);
     if(!days[dk]){days[dk]={key:dk,games:[],pl:{},snap:Object.fromEntries(Object.entries(st).map(([k,v])=>[k,v.r]))};dayOrder.push(dk)}
     const day=days[dk];
@@ -286,7 +317,7 @@ function compute(){
     day.mvp=mvp;if(mvp){T(mvp).mvp++;earn(mvp,'mvp',dk)}}
   const today=dayKey(Date.now()),lastDay=dayOrder[dayOrder.length-1]||null;
   const inactive=id=>{const t=trk[id];return !!t&&dayDiff(t.lastDay,today)>INACT};
-  return {st,deltas,sorted,hist,part,opp,days,dayOrder,trk,badges,today,lastDay,inactive};
+  return {st,deltas,sorted,tdata,hist,part,opp,days,dayOrder,trk,badges,today,lastDay,inactive};
 }
 const valid=g=>Array.isArray(g.winners)&&Array.isArray(g.losers)&&g.winners.length===2&&g.losers.length===2&&typeof g.playedAt==='number';
 
@@ -307,7 +338,7 @@ function render(){
   $('mvnote').textContent=ld?`Arrows show changes from ${c.lastDay===c.today?'today':dayLabel(c.lastDay)}'s games.`:'';
   $('rows').innerHTML=all.length?act.map((p,i)=>row(p,i,false)).join('')+(ina.length?`<h3 class="inh">Inactive <span class="sub">no games in over 10 days</span></h3>`+ina.map((p,i)=>row(p,i,true)).join(''):'')
     :'<p class="note">No players yet. Join on the Log game tab.</p>';
-  renderPick();renderGames();renderTeams();renderDaily();if(cur.startsWith('p-'))renderProfile(cur.slice(2));
+  renderPick();renderGames();renderTeams();renderDaily();renderTourneys();if(cur.startsWith('p-'))renderProfile(cur.slice(2));
 }
 function renderPick(){
   $('pick').innerHTML=[...players].sort((a,b)=>a.name.localeCompare(b.name)).map(p=>
@@ -394,14 +425,14 @@ $('games').addEventListener('submit',async e=>{
   catch(err){pwMsg='Could not delete that game ('+(err?.message||err)+').';renderGames()}
 });
 
-const TABS=['log','rankings','daily','games'];
+const TABS=['log','rankings','daily','games','tourneys'];
 function show(t){
   if(t==='teams'){t='log';$('fair').open=true}
   const prof=/^p-[0-9a-f-]{36}$/.test(t);
   if(!prof&&!TABS.includes(t))t='log';
   cur=t;const nt=prof?'rankings':t;
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===nt));
-  $('tab-log').hidden=$('tab-join').hidden=$('tab-fair').hidden=t!=='log';$('tab-rankings').hidden=t!=='rankings';$('tab-games').hidden=t!=='games';$('tab-daily').hidden=t!=='daily';
+  $('tab-log').hidden=$('tab-join').hidden=$('tab-fair').hidden=t!=='log';$('tab-rankings').hidden=t!=='rankings';$('tab-games').hidden=t!=='games';$('tab-daily').hidden=t!=='daily';$('tab-tourneys').hidden=t!=='tourneys';
   $('tab-profile').hidden=!prof;
   if(prof&&calc)renderProfile(t.slice(2));
 }
@@ -436,7 +467,7 @@ function renderProfile(id){
   const s=c.st[id]||{r:START,w:0,l:0,s:0,best:0},gp=s.w+s.l,h=c.hist[id]||[];
   const ranked=players.map(x=>({id:x.id,...(c.st[x.id]||{r:START,w:0,l:0})})).filter(x=>x.w+x.l>0&&!c.inactive(x.id)).sort((a,b)=>b.r-a.r);
   const rank=ranked.findIndex(x=>x.id===id)+1;
-  let ls=0;for(let i=h.length-1;i>=0&&h[i].d<0;i--)ls++;
+  const hg=h.filter(x=>x.g);let ls=0;for(let i=hg.length-1;i>=0&&hg[i].d<0;i--)ls++;
   let low=START,high=START;h.forEach(x=>{low=Math.min(low,x.r);high=Math.max(high,x.r)});
   const stat=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`;
   const list=(o)=>Object.entries(o||{}).map(([k,v])=>({id:k,...v,n:v.w+v.l,p:v.w/(v.w+v.l)}));
@@ -457,7 +488,10 @@ function renderProfile(id){
       (todo.length?`<details><summary>Still to earn (${todo.length})</summary><div class="blist locked">${todo.map(k=>`<div class="badge"><b>${BADGES[k].n}</b><span>${esc(BADGES[k].d(t||{days:new Set(),gs:0,cb:0,mvp:0},s).replace(/ \(.*\)$/,''))}</span></div>`).join('')}</div></details>`:'')})()}
     <h3>Partners</h3><div class="tags">${tag('Best partner',bestP)}${tag('Worst partner',worstP)}</div>${table(parts,'Partner')}
     <h3>Head-to-head</h3><div class="tags">${tag('Most wins against',easy)}${tag('Toughest opponent',tough)}</div>${table(opps,'Opponent')}
-    <h3>Recent games</h3>${h.length?[...h].reverse().slice(0,10).map(x=>{const g=x.g,win=g.winners.includes(id),mine=win?g.winners:g.losers,th=win?g.losers:g.winners;
+    ${(()=>{const tr=h.filter(x=>x.tour),ids=[...new Set(tr.map(x=>x.tour.id))];if(!ids.length)return '';
+      return '<h3>Tournaments</h3>'+ids.reverse().map(tid=>{const d=c.tdata[tid],net=tr.filter(x=>x.tour.id===tid).reduce((a,x)=>a+x.d,0),me=d.ents.find(e=>e.pid===id);
+        return `<div class="game"><div><div class="who"><b>${esc(d.T.name)}</b></div><div class="when">${d.T.finishedAt?(me?.place?PLACE[me.place]+' place':'Out of the money'):'Entered · buy-in '+d.T.buyIn}</div></div><div class="num ${net>=0?'up':'down'}" style="font-weight:700">${fmt(net)}</div></div>`}).join('')})()}
+    <h3>Recent games</h3>${hg.length?[...hg].reverse().slice(0,10).map(x=>{const g=x.g,win=g.winners.includes(id),mine=win?g.winners:g.losers,th=win?g.losers:g.winners;
       return `<div class="game"><div><div class="who"><b>${win?'Won':'Lost'}</b> with ${esc(name(mine.find(m=>m!==id)))} vs ${th.map(t=>esc(name(t))).join(' & ')}</div><div class="when">${esc(new Date(g.playedAt).toLocaleDateString([], {month:'short',day:'numeric'}))}${g.score?' · '+esc(g.score):''}</div></div><div class="num ${x.d>=0?'up':'down'}" style="font-weight:700">${fmt(x.d)}</div></div>`}).join(''):'<p class="note">No games yet.</p>'}`;
   if(h.length)drawChart($('pchart'),[START,...h.map(x=>x.r)]);
 }
@@ -521,6 +555,68 @@ $('tout').addEventListener('click',e=>{const b=e.target.closest('button[data-s]'
   const [t1,t2]=JSON.parse($('tout').dataset.splits)[+b.dataset.s],[w,l]=b.dataset.w==='1'?[t1,t2]:[t2,t1];
   sel={};w.forEach(x=>sel[x]='w');l.forEach(x=>sel[x]='l');renderPick();$('lst').textContent='Check the teams, then tap Save game.';$('fair').open=false;go('log')});
 
+const PLACE={1:'1st',2:'2nd',3:'3rd'};
+const whenF=t=>new Date(t).toLocaleString([], {weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+const rOf=id=>(calc.st[id]||{r:START}).r;
+function renderTourneys(){
+  const now=Date.now(),list=Object.values(calc.tdata);
+  if(!list.length){$('tourneys').innerHTML='<p class="note">No tournaments yet. Kingston will add them here.</p>';return}
+  const stage=T=>T.finishedAt?2:T.startsAt>now?0:1;
+  list.sort((a,b)=>stage(a.T)-stage(b.T)||(stage(a.T)===2?b.T.finishedAt-a.T.finishedAt:a.T.startsAt-b.T.startsAt));
+  const nm=id=>esc(name(id));
+  $('tourneys').innerHTML=list.map(d=>{const T=d.T,sg=stage(T),inIds=d.ents.map(e=>e.pid),msg=tmsg[T.id]||'';
+    const status=sg===0?`<span class="chip">Open to join</span>`:sg===1?`<span class="chip new">In progress</span>`:`<span class="chip new">Finished</span>`;
+    const head=`<div class="dh"><h3>${esc(T.name)}${status}</h3><span class="sub">${esc(whenF(T.startsAt))}</span></div>
+      <div class="tstats"><div><b>${T.buyIn}</b><span>Buy-in</span></div><div><b>${d.ents.length}</b><span>Players</span></div><div><b>${Math.round(d.pot)}</b><span>Pot</span></div>${T.maxRating?`<div><b>${T.maxRating}</b><span>Rating cap</span></div>`:''}</div>
+      ${T.details?`<p class="note">${esc(T.details)}</p>`:''}`;
+    if(sg===2){const pr=d.prize,rows=[1,2,3].flatMap(pl=>d.ents.filter(e=>e.place===pl).map(e=>({pl,id:e.pid,amt:pr[e.pid]||0})));
+      return `<div class="day">${head}<table class="rec"><thead><tr><th>Place</th><th>Player</th><th class="n">Prize</th><th class="n">Net</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${PLACE[x.pl]}</td><td>${nm(x.id)}</td><td class="n">${Math.round(x.amt)}</td><td class="n ${x.amt-T.buyIn>=0?'up':'down'}">${fmt(x.amt-T.buyIn)}</td></tr>`).join('')}</tbody></table>
+        ${d.ents.length>rows.length?`<p class="note" style="margin-top:6px">Also played: ${d.ents.filter(e=>!e.place).map(e=>nm(e.pid)).join(', ')} (${fmt(-T.buyIn)} each)</p>`:''}
+        ${tres===T.id?resForm(d):`<button class="lnk" data-tres="${esc(T.id)}">Change results (admin)</button>`}</div>`}
+    const shares=[1,2,3].map(pl=>`<div><b>${Math.round(d.pot*SPLIT[pl-1])}</b><span>${PLACE[pl]} · ${Math.round(SPLIT[pl-1]*100)}%</span></div>`).join('');
+    const who=d.ents.length?`<div class="tags">${d.ents.map(e=>`<div class="tag who2" style="gap:6px">${av(e.pid,'sm')}<span>${nm(e.pid)}</span>${sg===0?`<button class="lnk" data-leave="${esc(T.id)}|${esc(e.pid)}" aria-label="Remove ${nm(e.pid)}">✕</button>`:''}</div>`).join('')}</div>`:'<p class="note">Nobody has joined yet.</p>';
+    let join='';
+    if(sg===0){const opts=[...players].filter(p=>!inIds.includes(p.id)).sort((a,b)=>a.name.localeCompare(b.name));
+      join=`<form class="tj" data-t="${esc(T.id)}"><div class="add" style="flex-wrap:wrap"><select name="pid" style="flex:1 1 160px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:16px Barlow,sans-serif;padding:0 8px">
+        <option value="">Who's joining?</option>${opts.map(p=>{const r=Math.round(rOf(p.id)),over=T.maxRating&&r>T.maxRating;return `<option value="${esc(p.id)}"${over?' disabled':''}>${esc(p.name)} (${r})${over?' – over cap':''}</option>`}).join('')}</select>
+        <button class="go" type="submit">Join for ${T.buyIn} points</button></div><div class="status">${esc(msg)}</div></form>
+        <p class="note" style="margin-top:6px">Joining and leaving close ${esc(whenF(T.startsAt))}.</p>`}
+    else join=`${tres===T.id?resForm(d):`<button class="lnk" data-tres="${esc(T.id)}">Record results (admin)</button>`}`;
+    return `<div class="day">${head}<h3 style="margin-top:6px">Prizes</h3><div class="tstats">${shares}</div><h3>Players</h3>${who}${join}</div>`}).join('');
+}
+function resForm(d){const T=d.T;
+  return `<form class="tr" data-t="${esc(T.id)}"><p class="note">Pick each player's finish. If a team wins a place, give both partners that place.</p>
+    ${d.ents.map(e=>`<div class="add" style="align-items:center"><span style="flex:1">${esc(name(e.pid))}</span><select name="${esc(e.pid)}" style="min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:16px Barlow,sans-serif">
+      <option value="">No prize</option>${[1,2,3].map(pl=>`<option value="${pl}"${e.place===pl?' selected':''}>${PLACE[pl]}</option>`).join('')}</select></div>`).join('')}
+    <div class="pw"><label>Admin password</label><div class="add"><input name="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="Password"><button class="go" type="submit">Save results</button><button class="sec" type="button" data-trcancel>Cancel</button></div>
+    <div class="status">${esc(tmsg[T.id]||'')}</div></div></form>`}
+$('tourneys').addEventListener('click',async e=>{
+  const r=e.target.closest('[data-tres]');if(r){tres=r.dataset.tres;tmsg[tres]='';renderTourneys();return}
+  if(e.target.closest('[data-trcancel]')){tres=null;renderTourneys();return}
+  const lv=e.target.closest('[data-leave]');if(lv&&db){const [tid,pid]=lv.dataset.leave.split('|');
+    if(!confirmLeave(lv,pid))return;
+    try{const {error}=await db.from('tournament_entries').delete().eq('tournament_id',tid).eq('player_id',pid);if(error)throw error;tmsg[tid]=`${name(pid)} left. Their points are back.`;await refresh()}
+    catch(err){tmsg[tid]='Could not remove them ('+(err?.message||err)+').';renderTourneys()}}
+});
+function confirmLeave(b,pid){if(b.dataset.arm)return true;b.dataset.arm=1;b.textContent='Remove?';b.style.color='var(--down)';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='✕';b.style.color=''}},4000);return false}
+$('tourneys').addEventListener('submit',async e=>{
+  e.preventDefault();if(!db)return;const f=e.target,tid=f.dataset.t,d=calc.tdata[tid];if(!d)return;
+  const st=f.querySelector('.status');
+  if(f.classList.contains('tj')){const pid=f.elements.pid.value;if(!pid){st.textContent='Pick a player first.';return}
+    if(d.T.maxRating&&rOf(pid)>d.T.maxRating){st.textContent='That player is over the rating cap.';return}
+    st.textContent='Joining…';
+    try{const {error}=await db.from('tournament_entries').insert({tournament_id:tid,player_id:pid});if(error)throw error;tmsg[tid]=`${name(pid)} is in! ${d.T.buyIn} points went into the pot.`;await refresh()}
+    catch(err){tmsg[tid]=err?.code==='23505'?'Already joined.':err?.code==='42501'?'Joining is closed for this tournament.':'Could not join ('+(err?.message||err)+').';renderTourneys()}
+    return}
+  if(f.classList.contains('tr')){const pin=f.elements.pin.value,by={1:[],2:[],3:[]};
+    for(const x of d.ents){const v=f.elements[x.pid]?.value;if(v)by[v].push(x.pid)}
+    if(!by[1].length){st.textContent='Pick who finished 1st.';return}if(!pin){st.textContent='Enter the admin password.';return}
+    st.textContent='Saving…';
+    try{const {data,error}=await db.rpc('finish_tournament',{t_id:tid,first:by[1],second:by[2],third:by[3],pin});if(error)throw error;
+      if(data!==true){tmsg[tid]='Wrong password. Too many wrong tries locks it for 15 minutes.';renderTourneys();return}
+      tres=null;tmsg[tid]='';await refresh()}
+    catch(err){tmsg[tid]='Could not save results ('+(err?.message||err)+').';renderTourneys()}}
+});
 
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(location.hash!=='#'+b.dataset.tab)location.hash=b.dataset.tab;else show(b.dataset.tab);window.scrollTo(0,0)});
@@ -528,8 +624,11 @@ addEventListener('hashchange',()=>show(location.hash.slice(1)));
 show(location.hash.slice(1));
 calc=compute();render();
 async function refresh(){
-  const [p,g]=await Promise.all([db.from('players').select('*').order('created_at'),db.from('games').select('*').order('played_at').limit(10000)]);
+  const [p,g,tt,te]=await Promise.all([db.from('players').select('*').order('created_at'),db.from('games').select('*').order('played_at').limit(10000),
+    db.from('tournaments').select('*').order('starts_at'),db.from('tournament_entries').select('*').limit(10000)]);
   if(p.error||g.error)throw p.error||g.error;
+  tours=(tt.error?[]:tt.data).map(r=>({id:r.id,name:String(r.name||'Tournament'),buyIn:Math.max(0,+r.buy_in||0),startsAt:Date.parse(r.starts_at),maxRating:r.max_rating==null?null:+r.max_rating,details:String(r.details||''),finishedAt:r.finished_at?Date.parse(r.finished_at):null})).filter(T=>!isNaN(T.startsAt));
+  entries=(te.error?[]:te.data).map(r=>({tid:r.tournament_id,pid:r.player_id,joinedAt:Date.parse(r.joined_at),place:r.place==null?null:+r.place})).filter(e=>!isNaN(e.joinedAt));
   players=p.data.map(r=>({id:r.id,name:String(r.name||'Player'),avatar:typeof r.avatar_url==='string'&&r.avatar_url.startsWith(SUPABASE_URL+'/storage/')?r.avatar_url:''}));
   games=g.data.map(r=>({id:r.id,winners:r.winners,losers:r.losers,playedAt:Date.parse(r.played_at),score:String(r.score||'')})).filter(valid);
   $('st').textContent=players.length?'':'Start by joining the ladder below.';
@@ -545,7 +644,7 @@ else{
   db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
   load();renderPick();
   const soon=()=>{clearTimeout(tick);tick=setTimeout(load,300)};
-  db.channel('ladder').on('postgres_changes',{event:'*',schema:'public',table:'games'},soon).on('postgres_changes',{event:'*',schema:'public',table:'players'},soon).subscribe();
+  db.channel('ladder').on('postgres_changes',{event:'*',schema:'public',table:'games'},soon).on('postgres_changes',{event:'*',schema:'public',table:'players'},soon).on('postgres_changes',{event:'*',schema:'public',table:'tournaments'},soon).on('postgres_changes',{event:'*',schema:'public',table:'tournament_entries'},soon).subscribe();
   setInterval(()=>{if(!document.hidden)load()},60000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
 }
