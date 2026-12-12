@@ -52,6 +52,29 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:3px;height:2px;
 #drawer button:hover{background:rgba(255,255,255,.1)}
 #drawer button[aria-current=page]{background:var(--ball);color:#1b2400}
 .dfoot{margin-top:auto;padding:16px 6px 0;opacity:.7;font-size:13px;display:flex;align-items:center;gap:8px}
+/* Accounts */
+.mebtn{margin-left:auto;flex:none;display:flex;align-items:center;gap:6px;min-height:40px;border:0;border-radius:99px;background:rgba(255,255,255,.14);color:#fff;font:700 15px Barlow,sans-serif;padding:0 12px 0 4px;cursor:pointer;max-width:40%}
+.mebtn[hidden]{display:none}
+.mebtn .av{width:32px;height:32px;font-size:12px}.mebtn.out{background:var(--ball);color:#1b2400;padding:0 14px}.mebtn span.n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:480px){.mebtn{padding:0 4px}.mebtn span.n{display:none}.mebtn.out{padding:0 14px}}
+.acct{position:fixed;inset:0;z-index:40;overflow-y:auto;background:radial-gradient(circle at 85% 12%,color-mix(in srgb,var(--ball) 40%,transparent) 0 60px,transparent 61px),linear-gradient(160deg,var(--court2),var(--court));
+  padding:calc(20px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center}
+.acct[hidden]{display:none}
+.acct .abrand{display:flex;align-items:center;gap:10px;color:#fff;font:800 30px/1 "Barlow Condensed",sans-serif;margin:6px 0 18px}.acct .abrand img{width:46px;height:46px;border-radius:22%;box-shadow:0 0 0 2px rgba(255,255,255,.85)}
+.acard{width:100%;max-width:440px;background:var(--card);border-radius:18px;padding:20px 18px;box-shadow:0 14px 40px rgba(0,0,0,.3)}
+.acard h2{margin:0 0 6px}
+.plist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.plist button{display:flex;align-items:center;gap:8px;min-height:52px;padding:6px 8px;border:2px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);font:600 16px Barlow,sans-serif;cursor:pointer;text-align:left}
+.plist button .av{width:34px;height:34px;font-size:13px}.plist button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plist button i{display:block;font-style:normal;font-size:11px;color:var(--mute);font-weight:500}
+.pinin{width:100%;min-height:56px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);font:700 28px "Barlow Condensed",sans-serif;letter-spacing:.5em;text-align:center;padding:0 0 0 .5em;margin:6px 0}
+.afield{display:block;font-size:14px;font-weight:600;margin-top:10px}
+.afield input:not(.pinin){width:100%;min-height:48px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);font:17px Barlow,sans-serif;padding:0 12px;margin-top:4px}
+.acard .go{width:100%;min-height:50px;margin-top:12px}
+.alinks{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:12px}
+.abig{display:flex;align-items:center;gap:12px;margin-bottom:8px}.abig .av{width:56px;height:56px;font-size:20px}
+.dme{border-top:1px solid rgba(255,255,255,.3);margin-top:14px;padding:12px 6px 0;font-size:15px}.dme .lnk{color:var(--ball);font-size:15px}
+.mytools{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:2px}
 /* Home */
 section.home{background:none;box-shadow:none;padding:0;display:grid;gap:16px}
 .hero{position:relative;overflow:hidden;border-radius:18px;color:#fff;background:linear-gradient(160deg,var(--court2),var(--court));box-shadow:0 10px 28px rgba(10,30,60,.25);min-height:250px}
@@ -202,7 +225,9 @@ details li{margin-bottom:6px}
 <header>
   <button class="burger" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button>
   <a class="brand" href="#home"><img class="logo" src="icon-192.png" alt=""><span id="where">Pickleball ladder</span></a>
+  <button class="mebtn" id="meBtn" hidden></button>
 </header>
+<div id="acct" class="acct" hidden role="dialog" aria-modal="true" aria-label="Log in"><div class="abrand"><img src="icon-192.png" alt="">Pickleball ladder</div><div class="acard" id="acard"></div></div>
 <div id="scrim"></div>
 <nav id="drawer" aria-label="Menu">
   <div class="dhd"><img class="logo" src="icon-192.png" alt="">Pickleball ladder</div>
@@ -212,6 +237,7 @@ details li{margin-bottom:6px}
   <button data-tab="daily"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Daily</button>
   <button data-tab="games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5"/><circle cx="8" cy="8" r=".6" fill="currentColor"/><circle cx="6" cy="6.5" r=".6" fill="currentColor"/><circle cx="10" cy="9.5" r=".6" fill="currentColor"/><path d="M15 6h6M15 11h6M3 16h18M3 20h18"/></svg>Games</button>
   <button data-tab="tourneys"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 21h8M9 18h6"/></svg>Tournaments</button>
+  <div class="dme" id="dme" hidden></div>
   <div class="dfoot"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#d7ef3a"/><g fill="#9fb51f"><circle cx="8" cy="9" r="1.6"/><circle cx="15" cy="7.5" r="1.6"/><circle cx="12" cy="13" r="1.6"/><circle cx="7.5" cy="16" r="1.6"/><circle cx="16.5" cy="15" r="1.6"/></g></svg>See you on the court</div>
 </nav>
 <main>
@@ -291,6 +317,7 @@ details li{margin-bottom:6px}
 // Paste your Supabase project URL and publishable (anon) key here.
 const SUPABASE_URL="https://ohtbxeeppjegapnqzwlg.supabase.co",SUPABASE_KEY="sb_publishable_t0VIHzKAgIw9qNyg80h5Mw_Y5g7dpIs";
 const START=1000,K=32,STREAK_STEP=0.1,STREAK_CAP=5;
+let me=null,tok=(()=>{try{return localStorage.getItem('pb_tok')||''}catch{return ''}})(),accounts=false,claimed=new Set(),acctView=null,acctMsg='',acctSeen=false,isDemo=false,pform=null,pmsg='';
 let cur='home',tsel=[],db=null,players=[],games=[],tours=[],entries=[],tmatches=[],tmsg={},tres=null,tarm=null,schedSaving={},sel={},calc=null,armed=null,pwMsg='',editing=null,edMsg='',saving=false,loaded={p:false,g:false};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -490,7 +517,7 @@ function render(){
   $('mvnote').textContent=ld?`Arrows show changes from ${c.lastDay===c.today?'today':dayLabel(c.lastDay)}'s games.`:'';
   $('rows').innerHTML=all.length?act.map((p,i)=>row(p,i,false)).join('')+(ina.length?`<h3 class="inh">Inactive <span class="sub">no games in over 10 days</span></h3>`+ina.map((p,i)=>row(p,i,true)).join(''):'')
     :'<p class="note">No players yet. Join on the Log game tab.</p>';
-  renderPick();renderGames();renderTeams();renderDaily();renderTourneys();renderHome(act);if(cur.startsWith('p-'))renderProfile(cur.slice(2));
+  renderPick();renderGames();renderTeams();renderDaily();renderTourneys();renderHome(act);renderMe();if(cur.startsWith('p-'))renderProfile(cur.slice(2));
 }
 function renderPick(){
   $('pick').innerHTML=[...players].sort((a,b)=>a.name.localeCompare(b.name)).map(p=>
@@ -506,7 +533,10 @@ function renderPick(){
       <p class="note" style="margin:4px 0 0">${Math.abs(e-.5)<.03?'An even matchup.':e<.5?'An upset! The underdogs won.':'The favorites won.'}</p></div>`}
   else $('odds').innerHTML='';
   $('bd').innerHTML=dl._?`<h3>Points breakdown</h3><p class="note">An even match is worth ${K/2} points. Upsets and streaks change it from there. Both partners get the same base points.</p>`+[...w,...l].map(id=>why(dl,id)).join(''):'';
-  $('save').disabled=!(w.length===2&&l.length===2)||saving||!db;
+  const four=w.length===2&&l.length===2,notIn=accounts&&me&&four&&![...w,...l].includes(me);
+  $('save').textContent=accounts&&!me?'Log in to save':'Save game';
+  $('save').disabled=accounts&&!me?false:!four||saving||!db||notIn;
+  if(notIn)$('lst').textContent='You can only log games you played in.';else if($('lst').textContent==='You can only log games you played in.')$('lst').textContent='';
 }
 function renderGames(){
   const tg=tmatches.filter(m=>calc.tdata[m.tid]?.results[m.no]===m).map(m=>({tm:m,playedAt:m.at}));
@@ -522,7 +552,7 @@ function renderGames(){
     ${g.score?`<div class="gx">Score: <b>${esc(g.score)}</b></div>`:''}
     ${editing===g.id?`<form class="ed" data-g="${esc(g.id)}"><div class="sn"><input name="score" maxlength="20" placeholder="Score, e.g. 11–7" value="${esc(g.score)}" autocomplete="off"></div>
       <div class="add"><button class="go" type="submit">Save</button><button class="sec" type="button" data-edcancel>Cancel</button></div><div class="status">${esc(edMsg)}</div></form>`
-      :`<button class="lnk" data-ed="${esc(g.id)}">${g.score?'Edit score':'Add score'}</button>`}
+      :!accounts||[...g.winners,...g.losers].includes(me)?`<button class="lnk" data-ed="${esc(g.id)}">${g.score?'Edit score':'Add score'}</button>`:''}
     <details class="gwhy"><summary>Why these points?</summary>${[...g.winners,...g.losers].map(id=>why(d[g.id],id)).join('')}</details>
     <div class="when">${esc(new Date(g.playedAt).toLocaleString([], {weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</div></div>
     ${armed===g.id?'':`<button class="del" data-g="${esc(g.id)}">Delete</button>`}
@@ -543,11 +573,14 @@ $('pick').addEventListener('click',e=>{
 $('clear').onclick=()=>{sel={};$('lst').textContent='';renderPick()};
 const extra=()=>{const o={},sc=$('score').value.trim();if(sc)o.score=sc.slice(0,20);return o};
 $('save').onclick=async()=>{
+  if(accounts&&!me){openAcct();return}
   const w=Object.keys(sel).filter(k=>sel[k]==='w'),l=Object.keys(sel).filter(k=>sel[k]==='l');
   if(w.length!==2||l.length!==2||!db)return;
   saving=true;renderPick();$('lst').textContent='Saving…';
-  try{const {error}=await db.from('games').insert({winners:w,losers:l,played_at:new Date().toISOString(),...extra()});if(error)throw error;await refresh();sel={};$('score').value='';$('lst').textContent='Saved. Check the Rankings tab to see the new standings.';flash([...w,...l])}
-  catch(err){$('lst').textContent='Could not save the game ('+(err?.message||err)+').'}
+  try{if(accounts)await rpc('log_game',{tok,winners:w,losers:l,score:extra().score||null});
+    else{const {error}=await db.from('games').insert({winners:w,losers:l,played_at:new Date().toISOString(),...extra()});if(error)throw error}
+    await refresh();sel={};$('score').value='';$('lst').textContent='Saved. Check the Rankings tab to see the new standings.';flash([...w,...l])}
+  catch(err){$('lst').textContent='Could not save the game ('+errMsg(err)+').'}
   saving=false;renderPick();
 };
 function flash(ids){setTimeout(()=>{for(const id of ids){const r=document.querySelector(`.row[data-id="${CSS.escape(id)}"]`);if(r){r.classList.add('flash');setTimeout(()=>r.classList.remove('flash'),900)}}},150)}
@@ -569,8 +602,8 @@ $('games').addEventListener('submit',async e=>{
   const fe=e.target.closest('form.ed');
   if(fe&&db){const sc=fe.elements.score.value.trim().slice(0,20);
     fe.querySelector('.status').textContent='Saving…';
-    try{const {error}=await db.from('games').update({score:sc||null}).eq('id',fe.dataset.g);if(error)throw error;editing=null;edMsg='';await refresh()}
-    catch(err){edMsg='Could not save ('+(err?.message||err)+').';renderGames()}
+    try{if(accounts)await rpc('set_score',{tok,game_id:fe.dataset.g,score:sc});else{const {error}=await db.from('games').update({score:sc||null}).eq('id',fe.dataset.g);if(error)throw error}editing=null;edMsg='';await refresh()}
+    catch(err){edMsg='Could not save ('+errMsg(err)+').';renderGames()}
     return}
   const f=e.target.closest('form.pw');if(!f||!db)return;
   const id=f.dataset.g,pin=f.querySelector('input').value;if(!pin)return;
@@ -589,9 +622,9 @@ function show(t){
   cur=t;const nt=prof?'rankings':tdet?'tourneys':t;
   document.querySelectorAll('#drawer button').forEach(b=>b.dataset.tab===nt?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   $('where').textContent=TNAME[nt]||'Pickleball ladder';document.title=TNAME[nt]?TNAME[nt]+' · Pickleball ladder':'Pickleball ladder';$('tab-home').hidden=t!=='home';
-  $('tab-log').hidden=$('tab-join').hidden=$('tab-fair').hidden=t!=='log';$('tab-rankings').hidden=t!=='rankings';$('tab-games').hidden=t!=='games';$('tab-daily').hidden=t!=='daily';$('tab-tourneys').hidden=nt!=='tourneys';
+  $('tab-log').hidden=$('tab-fair').hidden=t!=='log';$('tab-join').hidden=t!=='log'||accounts;$('tab-rankings').hidden=t!=='rankings';$('tab-games').hidden=t!=='games';$('tab-daily').hidden=t!=='daily';$('tab-tourneys').hidden=nt!=='tourneys';
   $('tab-profile').hidden=!prof;
-  if(prof&&calc)renderProfile(t.slice(2));
+  if(prof&&calc){if(t!==show.last){pform=null;pmsg=''}renderProfile(t.slice(2))}show.last=t;
   if(nt==='tourneys'&&calc)renderTourneys();
 }
 const go=t=>{if(location.hash!=='#'+t)location.hash=t;else show(t);window.scrollTo(0,0)};
@@ -612,9 +645,9 @@ $('prof').addEventListener('change',async e=>{
     const path=`${id}-${Date.now()}.jpg`;
     const up=await db.storage.from('avatars').upload(path,blob,{contentType:'image/jpeg',cacheControl:'31536000',upsert:false});if(up.error)throw up.error;
     const url=db.storage.from('avatars').getPublicUrl(path).data.publicUrl;
-    const {error}=await db.from('players').update({avatar_url:url}).eq('id',id);if(error)throw error;
+    if(accounts)await rpc('set_photo',{tok,url});else{const {error}=await db.from('players').update({avatar_url:url}).eq('id',id);if(error)throw error}
     await refresh();}
-  catch(err){$('phst').textContent='Could not save the photo ('+(err?.message||err)+').'}
+  catch(err){$('phst').textContent='Could not save the photo ('+errMsg(err)+').'}
 });
 
 const pctf=v=>Math.round(v*100)+'%';
@@ -637,7 +670,7 @@ function renderProfile(id){
   const tag=(t,x)=>x?`<div class="tag"><b>${t}</b>${esc(name(x.id))} · ${rec(x)}</div>`:'';
   const table=(rows,head)=>rows.length?`<table class="rec"><thead><tr><th>${head}</th><th class="n">W–L</th><th class="n">Win %</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${esc(name(x.id))}</td><td class="n">${rec(x)}</td><td class="n">${pctf(x.p)}</td></tr>`).join('')}</tbody></table>`:'<p class="note">No games yet.</p>';
   $('prof').innerHTML=`<div class="ph"><div class="who2">${av(id,'lg')}<div><h2>${esc(p.name)}</h2><div class="sub">${!gp?'No games yet':c.inactive(id)?'Inactive · no games in over 10 days':`Rank #${rank} of ${ranked.length}`}</div>
-      <label class="photo">${p.avatar?'Change photo':'Add photo'}<input type="file" accept="image/*" data-photo="${esc(id)}" hidden></label><div class="status" id="phst"></div></div></div><div class="big num">${Math.round(s.r)}</div></div>
+      ${!accounts||id===me?`<label class="photo">${p.avatar?'Change photo':'Add photo'}<input type="file" accept="image/*" data-photo="${esc(id)}" hidden></label>`:''}<div class="status" id="phst"></div>${acctTools(id)}</div></div><div class="big num">${Math.round(s.r)}</div></div>
     <div class="stats">${stat(rec(s),'Wins–losses')}${stat(gp?pctf(s.w/gp):'–','Win rate')}${stat(s.s>0?s.s+' W':ls>0?ls+' L':'–','Current streak')}${stat(s.best||0,'Best win streak')}${stat(c.trk[id]?.days.size||0,'Days played')}${stat(Math.round(high),'Highest rating')}${stat(Math.round(low),'Lowest rating')}${(()=>{const fin=Object.values(c.tdata).filter(d=>d.done&&!d.cancelled&&d.ents.some(e=>e.pid===id));if(!fin.length)return '';return stat(fin.filter(d=>d.place[id]===1).length,'Tournament wins')+stat(fin.filter(d=>d.place[id]).length,'Tournament top 3')})()}</div>
     <h3>Rating over time</h3>${h.length?`<div class="chart" id="pchart"></div><div class="axis"><span>First game</span><span>Latest</span></div>`:'<p class="note">The chart appears after the first game.</p>'}
     <h3>Badges</h3>${(()=>{const b=c.badges[id]||{},t=c.trk[id],ks=Object.keys(BADGES);
@@ -746,10 +779,13 @@ function renderTourneys(){
         <table class="rec"><thead><tr><th>#</th><th>Player</th><th class="n">W–L</th><th class="n">Prize now</th></tr></thead><tbody>${order.map(id=>`<tr><td>${rk[id]}</td><td>${nm(id)}</td><td class="n">${d.st.rec[id].w}–${d.st.rec[id].l}</td><td class="n">${pz.out[id]?Math.round(pz.out[id]):'–'}</td></tr>`).join('')}</tbody></table>
         ${sched}
         ${tres===T.id?resForm(d,pz.place):`<button class="lnk" data-tres="${esc(T.id)}">End early with these standings (admin)</button>`}</div>`}
-    const who=d.ents.length?`<div class="tags">${d.ents.map(e=>`<div class="tag who2" style="gap:6px">${av(e.pid,'sm')}<span>${nm(e.pid)} (${Math.round(d.paid[e.pid]||0)})</span><button class="lnk" data-leave="${esc(T.id)}|${esc(e.pid)}" aria-label="Remove ${nm(e.pid)}">✕</button></div>`).join('')}</div>`:'<p class="note">Nobody has joined yet.</p>';
+    const who=d.ents.length?`<div class="tags">${d.ents.map(e=>`<div class="tag who2" style="gap:6px">${av(e.pid,'sm')}<span>${nm(e.pid)} (${Math.round(d.paid[e.pid]||0)})</span>${!accounts||e.pid===me?`<button class="lnk" data-leave="${esc(T.id)}|${esc(e.pid)}" aria-label="Remove ${nm(e.pid)}">✕</button>`:''}</div>`).join('')}</div>`:'<p class="note">Nobody has joined yet.</p>';
     const opts=[...players].filter(p=>!inIds.includes(p.id)).sort((a,b)=>a.name.localeCompare(b.name));
     const n=d.ents.length,nm2=n>=4?makeSchedule(T.id,inIds).length:0;
-    const join=`<form class="tj" data-t="${esc(T.id)}"><div class="add" style="flex-wrap:wrap"><select name="pid" style="flex:1 1 160px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:16px Barlow,sans-serif;padding:0 8px">
+    const join=accounts?(!me?`<button class="go" data-login>Log in to join</button><div class="status">${esc(msg)}</div>`
+        :`${inIds.includes(me)?`<p class="note">You're in! Tap ✕ next to your name to leave.</p>`:`<form class="tj" data-t="${esc(T.id)}"><input type="hidden" name="pid" value="${esc(me)}"><button class="go" type="submit">Join (pays ${Math.max(1,Math.round(rOf(me)*T.pct/100))} points)</button></form>`}<div class="status">${esc(msg)}</div>`)
+        +`<p class="note" style="margin-top:6px">Joining and leaving close ${esc(whenF(T.startsAt))}. ${n>=4?`With ${n} players it’s ${nm2} matches, about ${Math.round(nm2*4/n)} games each.`:'It needs at least 4 players.'}</p>`
+      :`<form class="tj" data-t="${esc(T.id)}"><div class="add" style="flex-wrap:wrap"><select name="pid" style="flex:1 1 160px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:16px Barlow,sans-serif;padding:0 8px">
         <option value="">Who's joining?</option>${opts.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} (pays ${Math.max(1,Math.round(rOf(p.id)*T.pct/100))})</option>`).join('')}</select>
         <button class="go" type="submit">Join (${T.pct}% of rating)</button></div><div class="status">${esc(msg)}</div></form>
         <p class="note" style="margin-top:6px">Joining and leaving close ${esc(whenF(T.startsAt))}. ${n>=4?`With ${n} players it’s ${nm2} matches, about ${Math.round(nm2*4/n)} games each.`:'It needs at least 4 players.'}</p>`;
@@ -832,15 +868,18 @@ $('tourneys').addEventListener('click',async e=>{
   const w=e.target.closest('[data-twin]');if(w&&db){const [tid,no,side]=w.dataset.twin.split('|'),key=tid+'|'+no;
     if(tarm!==key+'|w'+side){tarm=key+'|w'+side;renderTourneys();return}
     tarm=null;const m=calc.tdata[tid]?.sched[+no-1];if(!m)return;const t1=m.slice(1,3),t2=m.slice(3,5),[wn,ls]=side==='1'?[t1,t2]:[t2,t1];
+    if(accounts&&!me){openAcct();return}
+    if(accounts&&!m.slice(1).includes(me)){tmsg[key]='Only the 4 players in this match can enter the result.';renderTourneys();return}
     tmsg[key]='Saving…';renderTourneys();
-    try{const {error}=await db.from('tournament_matches').insert({tournament_id:tid,match_no:+no,winners:wn,losers:ls});if(error)throw error;tmsg[key]='';await refresh()}
-    catch(err){tmsg[key]=err?.code==='23505'?'Someone already saved this match.':'Could not save ('+(err?.message||err)+').';await refresh().catch(()=>renderTourneys())}
+    try{if(accounts)await rpc('record_match',{tok,t_id:tid,match_no:+no,winners:wn,losers:ls});else{const {error}=await db.from('tournament_matches').insert({tournament_id:tid,match_no:+no,winners:wn,losers:ls});if(error)throw error}tmsg[key]='';await refresh()}
+    catch(err){tmsg[key]=err?.code==='23505'?'Someone already saved this match.':'Could not save ('+errMsg(err)+').';await refresh().catch(()=>renderTourneys())}
     return}
   if(e.target.closest('[data-trcancel]')){tres=null;renderTourneys();return}
   const lv=e.target.closest('[data-leave]');if(lv&&db){const [tid,pid]=lv.dataset.leave.split('|');
     if(!confirmLeave(lv,pid))return;
-    try{const {error}=await db.from('tournament_entries').delete().eq('tournament_id',tid).eq('player_id',pid);if(error)throw error;tmsg[tid]=`${name(pid)} left. Their points are back.`;await refresh()}
-    catch(err){tmsg[tid]='Could not remove them ('+(err?.message||err)+').';renderTourneys()}}
+    try{if(accounts)await rpc('leave_tournament',{tok,t_id:tid});else{const {error}=await db.from('tournament_entries').delete().eq('tournament_id',tid).eq('player_id',pid);if(error)throw error}tmsg[tid]=`${name(pid)} left. Their points are back.`;await refresh()}
+    catch(err){tmsg[tid]='Could not remove them ('+errMsg(err)+').';renderTourneys()}}
+  if(e.target.closest('[data-login]')){openAcct();return}
 });
 function confirmLeave(b,pid){if(b.dataset.arm)return true;b.dataset.arm=1;b.textContent='Remove?';b.style.color='var(--down)';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='✕';b.style.color=''}},4000);return false}
 $('tourneys').addEventListener('submit',async e=>{
@@ -848,8 +887,8 @@ $('tourneys').addEventListener('submit',async e=>{
   const st=f.querySelector('.status');
   if(f.classList.contains('tj')){const pid=f.elements.pid.value;if(!pid){st.textContent='Pick a player first.';return}
     st.textContent='Joining…';
-    try{const {error}=await db.from('tournament_entries').insert({tournament_id:tid,player_id:pid});if(error)throw error;tmsg[tid]=`${name(pid)} is in! ${Math.max(1,Math.round(rOf(pid)*d.T.pct/100))} points went into the pot.`;await refresh()}
-    catch(err){tmsg[tid]=err?.code==='23505'?'Already joined.':err?.code==='42501'?'Joining is closed for this tournament.':'Could not join ('+(err?.message||err)+').';renderTourneys()}
+    try{if(accounts)await rpc('join_tournament',{tok,t_id:tid});else{const {error}=await db.from('tournament_entries').insert({tournament_id:tid,player_id:pid});if(error)throw error}tmsg[tid]=`${name(pid)} is in! ${Math.max(1,Math.round(rOf(pid)*d.T.pct/100))} points went into the pot.`;await refresh()}
+    catch(err){tmsg[tid]=err?.code==='23505'?'Already joined.':err?.code==='42501'?'Joining is closed for this tournament.':'Could not join ('+errMsg(err)+').';renderTourneys()}
     return}
   if(f.classList.contains('tu')){const pin=f.elements.pin.value,no=+f.dataset.no,key=tid+'|'+no;if(!pin)return;
     const m=d.results[no];if(!m)return;st.textContent='Checking…';
@@ -868,6 +907,124 @@ $('tourneys').addEventListener('submit',async e=>{
     catch(err){tmsg[tid]='Could not save results ('+(err?.message||err)+').';renderTourneys()}}
 });
 
+// ---- Personal PIN accounts ----
+const DEMO_PIN='1234';
+async function rpc(n,a){
+  if(isDemo)return demoRpc(n,a);
+  const {data,error}=await db.rpc(n,a);if(error)throw error;return data}
+function demoRpc(n,a){
+  if(n==='log_in')return a.pin===DEMO_PIN?'demo-'+a.pid:null;
+  if(n==='claim_player'){claimed.add(a.pid);return 'demo-'+a.pid}
+  if(n==='join_ladder'){const id='00000000-0000-4000-8000-'+String(Date.now()).slice(-12);players.push({id,name:a.p_name.trim(),avatar:''});claimed.add(id);return {id,token:'demo-'+id}}
+  if(n==='log_out'||n==='change_pin')return true;
+  if(n==='rename_me'){const p=players.find(x=>x.id===me);if(p)p.name=a.new_name.trim();return true}
+  if(n==='reset_pin'){if(a.pin!=='admin')return false;claimed.delete(a.pid);return true}
+  throw new Error('Preview only, nothing is saved')}
+function errMsg(err){const m=String(err?.message||err);
+  if(/log in first/i.test(m)){setMe(null,'');openAcct()}
+  return m}
+function setMe(id,t){me=id;tok=t||'';try{t?localStorage.setItem('pb_tok',t):localStorage.removeItem('pb_tok')}catch{}}
+async function acctSync(){
+  if(isDemo||!db)return;
+  const r=await db.rpc('account_status');
+  if(r.error){accounts=false;return}
+  const was=accounts;accounts=true;claimed=new Set((r.data||[]).map(x=>typeof x==='string'?x:Object.values(x)[0]));
+  if(tok&&!me){const w=await db.rpc('whoami',{tok});if(!w.error){if(w.data)me=w.data;else setMe(null,'')}}
+  if(!was){show(location.hash.slice(1));render()}
+  firstGate();
+}
+function firstGate(){
+  if(acctSeen||!accounts)return;acctSeen=true;
+  let browse=false;try{browse=sessionStorage.getItem('pb_browse')==='1'}catch{}
+  if(!me&&!browse)openAcct();
+}
+function openAcct(v){acctView=v||'pick';acctMsg='';menu(false);$('acct').hidden=false;document.body.style.overflow='hidden';renderAcct()}
+function closeAcct(){$('acct').hidden=true;document.body.style.overflow='';acctView=null}
+function renderAcct(){
+  const v=acctView,P=v&&v.pid?players.find(p=>p.id===v.pid):null,st=`<div class="status" role="status">${esc(acctMsg)}</div>`;
+  const pin=(nm,lbl,af)=>`<label class="afield">${lbl}<input class="pinin" name="${nm}" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="${nm==='pin'?'current-password':'new-password'}"${af?' autofocus':''}></label>`;
+  let h;
+  if(v==='pick'){
+    const list=[...players].sort((a,b)=>a.name.localeCompare(b.name));
+    h=`<h2>Who are you?</h2><p class="note">Tap your name and enter your 4-digit PIN. This phone will stay logged in.</p>
+      <div class="plist">${list.map(p=>`<button data-acp="${esc(p.id)}">${av(p.id)}<span>${esc(p.name)}${claimed.has(p.id)?'':'<i>Set up PIN</i>'}</span></button>`).join('')}</div>
+      <button class="go" data-acnew>I'm new here</button>
+      <div class="alinks"><button class="lnk" data-acbrowse>Just looking for now</button></div>`}
+  else if(v==='new'){
+    h=`<h2>Join the ladder</h2><p class="note">Pick the name everyone will see and a 4-digit PIN you'll remember.</p>
+      <form data-acf="new"><label class="afield">Your name<input name="name" maxlength="30" autocomplete="nickname" autofocus></label>${pin('pin1','Pick a PIN')}${pin('pin2','Type it again')}
+      <button class="go" type="submit">Join</button>${st}</form><div class="alinks"><button class="lnk" data-acback>‹ Back</button></div>`}
+  else if(P&&v.mode==='login'){
+    h=`<div class="abig">${av(P.id)}<h2>Hi ${esc(P.name)}!</h2></div><form data-acf="login">${pin('pin','Enter your PIN',1)}<button class="go" type="submit">Log in</button>${st}</form>
+      <div class="alinks"><button class="lnk" data-acback>‹ Not ${esc(P.name)}?</button><span class="sub">Forgot your PIN? Ask Kingston to reset it.</span></div>`}
+  else if(P&&v.mode==='claim'){
+    h=`<div class="abig">${av(P.id)}<h2>Hi ${esc(P.name)}!</h2></div><p class="note">Make a 4-digit PIN. You'll need it if you log in on another phone.</p>
+      <form data-acf="claim">${pin('pin1','Pick a PIN',1)}${pin('pin2','Type it again')}<button class="go" type="submit">Save PIN and log in</button>${st}</form>
+      <div class="alinks"><button class="lnk" data-acback>‹ Not ${esc(P.name)}?</button></div>`}
+  else{closeAcct();return}
+  $('acard').innerHTML=h;
+  const f=$('acard').querySelector('[autofocus]');if(f)setTimeout(()=>f.focus(),50);
+}
+async function loggedIn(id,t,msg){setMe(id,t);closeAcct();try{sessionStorage.removeItem('pb_browse')}catch{}
+  if(isDemo)render();else await refresh().catch(()=>render());
+  $('st').textContent=msg||`Logged in as ${name(id)}.`;setTimeout(()=>{if($('st').textContent===(msg||`Logged in as ${name(id)}.`))$('st').textContent=''},4000)}
+$('acct').addEventListener('click',e=>{
+  const p=e.target.closest('[data-acp]');if(p){acctView={pid:p.dataset.acp,mode:claimed.has(p.dataset.acp)?'login':'claim'};acctMsg='';renderAcct();return}
+  if(e.target.closest('[data-acnew]')){acctView='new';acctMsg='';renderAcct();return}
+  if(e.target.closest('[data-acback]')){acctView='pick';acctMsg='';renderAcct();return}
+  if(e.target.closest('[data-acbrowse]')){try{sessionStorage.setItem('pb_browse','1')}catch{}closeAcct()}
+});
+$('acct').addEventListener('input',e=>{if(e.target.classList.contains('pinin'))e.target.value=e.target.value.replace(/\D/g,'').slice(0,4)});
+$('acct').addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target,k=f.dataset.acf,v=acctView,say=m=>{acctMsg=m;const s=f.querySelector('.status');if(s)s.textContent=m};
+  const ok4=x=>/^\d{4}$/.test(x||'');
+  try{
+    if(k==='login'){const pin=f.elements.pin.value;if(!ok4(pin))return say('Enter your 4 digits.');say('Checking…');
+      const t=await rpc('log_in',{pid:v.pid,pin});if(!t){f.elements.pin.value='';return say('Wrong PIN. After 10 wrong tries it locks for 15 minutes.')}
+      return loggedIn(v.pid,t)}
+    const a=f.elements.pin1.value,b=f.elements.pin2.value;
+    if(!ok4(a))return say('Your PIN must be 4 digits.');if(a!==b)return say('The two PINs don’t match.');
+    if(k==='claim'){say('Saving…');const t=await rpc('claim_player',{pid:v.pid,new_pin:a});
+      if(!t){claimed.add(v.pid);acctView={pid:v.pid,mode:'login'};acctMsg='Someone already set a PIN for this player. If that wasn’t you, ask Kingston to reset it.';return renderAcct()}
+      claimed.add(v.pid);return loggedIn(v.pid,t,`You're all set, ${name(v.pid)}!`)}
+    if(k==='new'){const n=f.elements.name.value.trim();if(!n)return say('Type your name.');
+      if(players.some(p=>p.name.toLowerCase()===n.toLowerCase()))return say(`${n} is already on the ladder. Go back and tap your name.`);
+      say('Joining…');const r=await rpc('join_ladder',{p_name:n,new_pin:a});claimed.add(r.id);return loggedIn(r.id,r.token,`Welcome to the ladder, ${n}!`)}
+  }catch(err){say(String(err?.message||err))}
+});
+async function logOut(){const t=tok;setMe(null,'');try{if(t)await rpc('log_out',{tok:t})}catch{}render();openAcct()}
+function acctTools(id){
+  if(!accounts||!(id===me||claimed.has(id)))return '';
+  if(id===me){
+    if(pform==='name')return `<form class="pf" data-pf="name"><div class="add"><input name="v" maxlength="30" value="${esc(name(id))}" autocomplete="off"><button class="go" type="submit">Save</button><button class="sec" type="button" data-pfx>Cancel</button></div><div class="status">${esc(pmsg)}</div></form>`;
+    if(pform==='pin')return `<form class="pf" data-pf="pin"><div class="add"><input name="v" class="pinin" style="flex:1 1 120px;min-height:44px;font-size:22px;margin:0" type="password" inputmode="numeric" maxlength="4" placeholder="New PIN" autocomplete="new-password"><button class="go" type="submit">Save</button><button class="sec" type="button" data-pfx>Cancel</button></div><div class="status">${esc(pmsg)}</div></form>`;
+    return `<div class="mytools"><button class="lnk" data-pfo="name">Change name</button><button class="lnk" data-pfo="pin">Change PIN</button><button class="lnk" data-logout>Log out</button></div>${pmsg?`<div class="status">${esc(pmsg)}</div>`:''}`}
+  if(pform==='reset')return `<form class="pf pw" data-pf="reset"><label>Admin password to reset ${esc(name(id))}'s PIN</label><div class="add"><input name="v" type="password" inputmode="numeric" autocomplete="off" placeholder="Password"><button class="go" type="submit">Reset</button><button class="sec" type="button" data-pfx>Cancel</button></div><div class="status">${esc(pmsg)}</div></form>`;
+  return `<div class="mytools"><button class="lnk" data-pfo="reset">Reset PIN (admin)</button></div>${pmsg?`<div class="status">${esc(pmsg)}</div>`:''}`}
+$('prof').addEventListener('click',e=>{
+  const o=e.target.closest('[data-pfo]');if(o){pform=o.dataset.pfo;pmsg='';renderProfile(cur.slice(2));$('prof').querySelector('form.pf input')?.focus();return}
+  if(e.target.closest('[data-pfx]')){pform=null;pmsg='';renderProfile(cur.slice(2));return}
+  if(e.target.closest('[data-logout]')){pform=null;pmsg='';logOut()}
+});
+$('prof').addEventListener('submit',async e=>{
+  const f=e.target.closest('form.pf');if(!f)return;e.preventDefault();
+  const k=f.dataset.pf,v=f.elements.v.value.trim(),id=cur.slice(2),s=f.querySelector('.status'),done=m=>{pform=null;pmsg=m;renderProfile(id)};
+  try{
+    if(k==='name'){if(!v)return;s.textContent='Saving…';await rpc('rename_me',{tok,new_name:v});if(!isDemo)await refresh();else render();return done('Name changed.')}
+    if(k==='pin'){if(!/^\d{4}$/.test(v)){s.textContent='Your PIN must be 4 digits.';return}s.textContent='Saving…';await rpc('change_pin',{tok,new_pin:v});return done('PIN changed.')}
+    if(k==='reset'){if(!v)return;s.textContent='Checking…';const ok=await rpc('reset_pin',{pid:id,pin:v});
+      if(!ok){s.textContent='Wrong password. Too many wrong tries locks it for 15 minutes.';return}
+      claimed.delete(id);return done(`${name(id)}'s PIN was reset. They'll make a new one next time they log in.`)}
+  }catch(err){s.textContent=errMsg(err)}
+});
+function renderMe(){
+  const b=$('meBtn');b.hidden=!accounts;
+  if(accounts){b.className='mebtn'+(me?'':' out');b.innerHTML=me?`${av(me,'')}<span class="n">${esc(name(me))}</span>`:'Log in';b.setAttribute('aria-label',me?`You're logged in as ${name(me)}. Open your profile.`:'Log in')}
+  const d=$('dme');d.hidden=!accounts;
+  if(accounts)d.innerHTML=me?`Logged in as <b>${esc(name(me))}</b><br><button class="lnk" data-logout>Log out</button>`:`<button class="lnk" data-login>Log in</button>`;
+}
+$('meBtn').onclick=()=>{if(me)go('p-'+me);else openAcct()};
+$('dme').addEventListener('click',e=>{if(e.target.closest('[data-logout]')){menu(false);logOut()}else if(e.target.closest('[data-login]'))openAcct()});
 function menu(open){document.body.classList.toggle('menu-open',open);$('menuBtn').setAttribute('aria-expanded',open);$('menuBtn').setAttribute('aria-label',open?'Close menu':'Open menu');
   if(open)document.querySelector('#drawer button[aria-current]')?.focus({preventScroll:true})||$('drawer').querySelector('button').focus();}
 $('menuBtn').onclick=()=>menu(!document.body.classList.contains('menu-open'));
@@ -888,12 +1045,12 @@ async function refresh(){
   entries=(te.error?[]:te.data).map(r=>({tid:r.tournament_id,pid:r.player_id,joinedAt:Date.parse(r.joined_at),place:r.place==null?null:+r.place})).filter(e=>!isNaN(e.joinedAt));
   players=p.data.map(r=>({id:r.id,name:String(r.name||'Player'),avatar:typeof r.avatar_url==='string'&&r.avatar_url.startsWith(SUPABASE_URL+'/storage/')?r.avatar_url:''}));
   games=g.data.map(r=>({id:r.id,winners:r.winners,losers:r.losers,playedAt:Date.parse(r.played_at),score:String(r.score||'')})).filter(valid);
-  $('st').textContent=players.length?'':'Start by joining the ladder below.';
+  if(!$('st').textContent.startsWith('Logged in')&&!$('st').textContent.startsWith('Welcome')&&!$('st').textContent.startsWith('You\'re all'))$('st').textContent=players.length?'':accounts?'':'Start by joining the ladder below.';
   render();
 }
 let tick=null;
 async function load(){
-  try{await refresh()}
+  try{await refresh();await acctSync()}
   catch(err){$('st').textContent='The ladder can\u2019t be reached right now ('+(err?.message||err)+'). It will retry in a moment.'}
 }
 // Preview mode (?demo): made-up players, games and tournaments that live only in this browser tab. Nothing is saved.
@@ -920,7 +1077,7 @@ function loadDemo(){
   $('st').innerHTML='<b>Preview with made-up players and tournaments.</b> Nothing here is real or saved. <a href="./">Back to the real ladder</a>';
   render();
 }
-if(/[?&]demo\b/.test(location.search)){loadDemo()}
+if(/[?&]demo\b/.test(location.search)){isDemo=true;loadDemo();accounts=true;players.slice(0,7).forEach(p=>claimed.add(p.id));show(location.hash.slice(1));render();if(!/[?&]demo=in\b/.test(location.search))firstGate();else{me=players[3].id;render()}}
 else if(SUPABASE_KEY.startsWith('PASTE')||!window.supabase){$('st').textContent='This site isn\u2019t connected to its database yet.'}
 else{
   db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
