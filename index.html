@@ -120,6 +120,21 @@ table.rec th{font-size:13px;color:var(--mute);font-weight:600;border-top:0}table
 .dh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.dh h3{margin:0 0 6px}
 .recap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:6px 0 10px;font-size:15px}.recap dt{color:var(--mute);font-size:14px}.recap dd{margin:0}
 .tstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:6px;margin:8px 0}.tstats div{background:color-mix(in srgb,var(--line) 45%,transparent);border-radius:10px;padding:6px 8px;text-align:center}.tstats b{display:block;font:800 24px/1.1 "Barlow Condensed",sans-serif}.tstats span{font-size:12px;color:var(--mute)}
+.tfeat{display:grid;gap:4px;width:100%;text-align:left;border:0;cursor:pointer;color:#fff;border-radius:16px;padding:16px 16px 14px;margin:0 0 6px;font:inherit;
+  background:radial-gradient(circle at 88% 18%,color-mix(in srgb,var(--ball) 55%,transparent) 0 34px,transparent 35px),linear-gradient(135deg,var(--court2),var(--court));box-shadow:inset 0 0 0 2px rgba(255,255,255,.5),0 8px 20px rgba(10,30,60,.25)}
+.tfl{font:700 13px Barlow,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--ball)}
+.tfn{font:800 32px/1.05 "Barlow Condensed",sans-serif}.tft{font-size:14px;opacity:.85}
+.tfs{display:flex;gap:8px;margin-top:8px}.tfs span{flex:1;background:rgba(255,255,255,.14);border-radius:10px;padding:6px 8px;font-size:12px;text-align:center}
+.tfs b{display:block;font:800 22px/1.1 "Barlow Condensed",sans-serif}
+.tfgo{justify-self:end;margin-top:6px;background:var(--ball);color:#1b2400;border-radius:99px;padding:6px 16px;font:700 16px Barlow,sans-serif}
+.tbanner{margin:22px -6px 10px;background:var(--court);color:#fff;text-align:center;font:800 24px/1 "Barlow Condensed",sans-serif;letter-spacing:.02em;padding:10px;border-radius:10px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18);position:relative}
+.tbanner::before,.tbanner::after{content:"";position:absolute;top:50%;width:18px;height:3px;background:rgba(255,255,255,.85)}.tbanner::before{left:14px}.tbanner::after{right:14px}
+.ttile{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"n b c" "s b c";gap:2px 12px;align-items:center;width:100%;text-align:left;cursor:pointer;font:inherit;color:var(--ink);
+  background:color-mix(in srgb,var(--line) 35%,var(--card));border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 8px}
+.ttile:hover{border-color:var(--court2)}
+.ttn{grid-area:n;font:700 21px/1.1 "Barlow Condensed",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tts{grid-area:s;font-size:13px;color:var(--mute)}
+.ttb{grid-area:b;text-align:center;background:var(--card);border-radius:10px;padding:4px 10px}.ttb b{display:block;font:800 22px/1 "Barlow Condensed",sans-serif}.ttb i{font-style:normal;font-size:11px;color:var(--mute)}
+.ttc{grid-area:c;font-size:26px;color:var(--court2)}
 .oddsbox{margin:0 0 12px}.oddsbox b{font-size:15px}
 .av{flex:none;width:40px;height:40px;border-radius:50%;display:inline-grid;place-items:center;overflow:hidden;color:#fff;font:700 15px Barlow,sans-serif;background:var(--line)}
 .av img{width:100%;height:100%;object-fit:cover;display:block}.av.sm{width:26px;height:26px;font-size:11px;margin:-4px 8px -4px -6px;vertical-align:middle}.av.lg{width:72px;height:72px;font-size:26px}
@@ -179,7 +194,7 @@ details li{margin-bottom:6px}
   </section>
   <section class="tab" id="tab-profile" hidden><button class="back" id="back">‹ Rankings</button><div id="prof"></div></section>
   <section class="tab" id="tab-daily" hidden><h2>Daily recap</h2><div id="daily"><p class="note">No games logged yet.</p></div></section>
-  <section class="tab" id="tab-tourneys" hidden><h2>Tournaments</h2><div id="tourneys"><p class="note">No tournaments yet.</p></div>
+  <section class="tab" id="tab-tourneys" hidden><div id="tourneys"><p class="note">No tournaments yet.</p></div>
     <details><summary>How tournaments work</summary><ul>
       <li>Each tournament has a buy-in that's a % of your rating, like 3%. Joining takes it out of your rating and puts it in the pot, so higher-rated players put in more.</li>
       <li>The pot maxes out (usually at 250 points). If it goes over, everyone gets the extra back when the tournament starts, so one tournament can't swing the ladder too much.</li>
@@ -495,13 +510,14 @@ $('games').addEventListener('submit',async e=>{
 const TABS=['log','rankings','daily','games','tourneys'];
 function show(t){
   if(t==='teams'){t='log';$('fair').open=true}
-  const prof=/^p-[0-9a-f-]{36}$/.test(t);
-  if(!prof&&!TABS.includes(t))t='log';
-  cur=t;const nt=prof?'rankings':t;
+  const prof=/^p-[0-9a-f-]{36}$/.test(t),tdet=/^t-[0-9a-zA-Z-]{1,40}$/.test(t);
+  if(!prof&&!tdet&&!TABS.includes(t))t='log';
+  cur=t;const nt=prof?'rankings':tdet?'tourneys':t;
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===nt));
-  $('tab-log').hidden=$('tab-join').hidden=$('tab-fair').hidden=t!=='log';$('tab-rankings').hidden=t!=='rankings';$('tab-games').hidden=t!=='games';$('tab-daily').hidden=t!=='daily';$('tab-tourneys').hidden=t!=='tourneys';
+  $('tab-log').hidden=$('tab-join').hidden=$('tab-fair').hidden=t!=='log';$('tab-rankings').hidden=t!=='rankings';$('tab-games').hidden=t!=='games';$('tab-daily').hidden=t!=='daily';$('tab-tourneys').hidden=nt!=='tourneys';
   $('tab-profile').hidden=!prof;
   if(prof&&calc)renderProfile(t.slice(2));
+  if(nt==='tourneys'&&calc)renderTourneys();
 }
 const go=t=>{if(location.hash!=='#'+t)location.hash=t;else show(t);window.scrollTo(0,0)};
 $('rows').addEventListener('click',e=>{const r=e.target.closest('.row');if(r)go('p-'+r.dataset.id)});
@@ -630,11 +646,12 @@ let openDet=new Set();
 function renderTourneys(){
   openDet=new Set([...document.querySelectorAll('#tourneys details[data-k]')].filter(x=>x.open).map(x=>x.dataset.k));
   const now=Date.now(),list=Object.values(calc.tdata);
-  if(!list.length){$('tourneys').innerHTML='<p class="note">No tournaments yet. Kingston will add them here.</p>';return}
   const stage=d=>d.done||d.cancelled?2:d.T.startsAt>now?0:1;
   list.sort((a,b)=>stage(a)-stage(b)||(stage(a)===2?b.T.startsAt-a.T.startsAt:a.T.startsAt-b.T.startsAt));
   const nm=id=>esc(name(id)),team=t=>t.map(nm).join(' & ');
-  $('tourneys').innerHTML=list.map(d=>{const T=d.T,sg=stage(d),inIds=d.ents.map(e=>e.pid),msg=tmsg[T.id]||'';
+  const detail=cur.startsWith('t-')?calc.tdata[cur.slice(2)]:null;
+  if(!detail){$('tourneys').innerHTML=tList(list,stage);saveSchedules();return}
+  $('tourneys').innerHTML='<button class="back" data-tback>‹ Tournaments</button>'+[detail].map(d=>{const T=d.T,sg=stage(d),inIds=d.ents.map(e=>e.pid),msg=tmsg[T.id]||'';
     const status=sg===0?`<span class="chip">Open to join</span>`:sg===1?`<span class="chip">Playing now</span>`:d.cancelled?`<span class="chip new">Cancelled</span>`:`<span class="chip new">Finished</span>`;
     const head=`<div class="dh"><h3>${esc(T.name)}${status}</h3><span class="sub">${esc(whenF(T.startsAt))}</span></div>
       ${d.cancelled?`<p class="note">Fewer than 4 players joined, so it was cancelled and everyone got their points back.</p>`:`<div class="tstats"><div><b>${T.pct}%</b><span>Buy-in</span></div><div><b>${d.ents.length}</b><span>Players</span></div><div><b>${Math.round(d.pot)}</b><span>Pot (max ${T.potCap})</span></div></div>`}
@@ -664,6 +681,30 @@ function renderTourneys(){
     return `<div class="day">${head}${prizeBox}<h3>Players</h3>${who}${join}</div>`}).join('');
   saveSchedules();
 }
+const ago=ms=>{const m=Math.max(0,Math.round(ms/6e4)),d=Math.floor(m/1440),h=Math.floor(m%1440/60);return d?`${d}d ${h}h`:h?`${h}h ${m%60}m`:`${m}m`};
+function tList(list,stage){
+  const now=Date.now(),nm=id=>esc(name(id));
+  if(!list.length)return '<h2>Tournaments</h2><p class="note">No tournaments yet. Kingston will add them here.</p>';
+  const feat=list.find(d=>stage(d)===1)||list.find(d=>stage(d)===0);
+  const champ=d=>Object.keys(d.place).filter(id=>d.place[id]===1);
+  const tile=d=>{const T=d.T,sg=stage(d),w=sg===2&&!d.cancelled?champ(d):[];
+    return `<button class="ttile" data-topen="${esc(T.id)}"><span class="ttn">${esc(T.name)}</span>
+      <span class="ttb"><b>${T.pct}%</b><i>buy-in</i></span>
+      <span class="tts">${d.cancelled?'Cancelled':sg===2?(w.length?'🏆 '+w.map(nm).join(' & '):'Finished'):sg===1?'Playing now':esc(dayLabel(dayKey(T.startsAt),{weekday:'short',month:'short',day:'numeric'}))}</span><span class="ttc">›</span></button>`};
+  let h='';
+  if(feat){const T=feat.T,sg=stage(feat),done=Object.keys(feat.results).length,top=Math.round(feat.pot*SPLIT[0]);
+    h+=`<button class="tfeat" data-topen="${esc(T.id)}"><span class="tfl">${sg===1?'Playing now':'Next tournament'}</span><span class="tfn">${esc(T.name)}</span>
+      <span class="tft">${sg===1?`${done} of ${feat.sched.length} matches played`:`Starts in ${ago(T.startsAt-now)}`}</span>
+      <span class="tfs"><span><b>${T.pct}%</b>buy-in</span><span><b>${feat.ents.length}</b>players</span><span><b>${top}</b>top prize</span></span><span class="tfgo">${sg===0?'Join':'View'} ›</span></button>`}
+  const up=list.filter(d=>d!==feat&&stage(d)<2),past=list.filter(d=>stage(d)===2);
+  if(up.length)h+=`<div class="tbanner">Upcoming</div>${up.map(tile).join('')}`;
+  if(past.length)h+=`<div class="tbanner">Past</div>${past.map(tile).join('')}`;
+  const fin=list.filter(d=>stage(d)===2&&!d.cancelled);
+  if(fin.length){const L={};for(const d of fin)for(const e of d.ents){const x=L[e.pid]||(L[e.pid]={t:0,pod:0,net:0,n:0});x.n++;x.net+=(d.prize[e.pid]||0)-(d.paid[e.pid]||0);if(d.place[e.pid]===1)x.t++;if(d.place[e.pid])x.pod++}
+    const rows=Object.entries(L).sort((a,b)=>b[1].t-a[1].t||b[1].pod-a[1].pod||b[1].net-a[1].net);
+    h+=`<div class="tbanner">Champions</div><table class="rec"><thead><tr><th>Player</th><th class="n">Wins</th><th class="n">Top 3</th><th class="n">Played</th><th class="n">Net</th></tr></thead><tbody>${rows.map(([id,x])=>`<tr><td>${nm(id)}</td><td class="n">${x.t}</td><td class="n">${x.pod}</td><td class="n">${x.n}</td><td class="n ${x.net>=0?'up':'down'}">${fmt(x.net)}</td></tr>`).join('')}</tbody></table>`}
+  return h;
+}
 function schedHtml(d,sg){const T=d.T,nm=id=>esc(name(id)),team=t=>t.map(nm).join(' & ');
   const rounds={};d.sched.forEach((m,i)=>(rounds[m[0]]||(rounds[m[0]]=[])).push([i+1,m]));
   const ids=d.ents.map(e=>e.pid);
@@ -692,6 +733,8 @@ function resForm(d,pre){const T=d.T;pre=pre||d.place||{};
     <div class="pw"><label>Admin password</label><div class="add"><input name="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="Password"><button class="go" type="submit">Save results</button><button class="sec" type="button" data-trcancel>Cancel</button></div>
     <div class="status">${esc(tmsg[T.id]||'')}</div></div></form>`}
 $('tourneys').addEventListener('click',async e=>{
+  const op=e.target.closest('[data-topen]');if(op){go('t-'+op.dataset.topen);return}
+  if(e.target.closest('[data-tback]')){go('tourneys');return}
   const r=e.target.closest('[data-tres]');if(r){tres=r.dataset.tres;tmsg[tres]='';renderTourneys();return}
   if(e.target.closest('[data-tcancel]')){tarm=null;renderTourneys();return}
   const u=e.target.closest('[data-tundo]');if(u){tarm=u.dataset.tundo+'|undo';renderTourneys();document.querySelector('form.tu input')?.focus();return}
