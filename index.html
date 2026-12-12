@@ -240,7 +240,7 @@ details li{margin-bottom:6px}
   <button data-tab="games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5"/><circle cx="8" cy="8" r=".6" fill="currentColor"/><circle cx="6" cy="6.5" r=".6" fill="currentColor"/><circle cx="10" cy="9.5" r=".6" fill="currentColor"/><path d="M15 6h6M15 11h6M3 16h18M3 20h18"/></svg>Games</button>
   <button data-tab="tourneys"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 21h8M9 18h6"/></svg>Tournaments</button>
   <div class="dme" id="dme" hidden></div>
-  <div class="dfoot"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#d7ef3a"/><g fill="#9fb51f"><circle cx="8" cy="9" r="1.6"/><circle cx="15" cy="7.5" r="1.6"/><circle cx="12" cy="13" r="1.6"/><circle cx="7.5" cy="16" r="1.6"/><circle cx="16.5" cy="15" r="1.6"/></g></svg>Auto-update works! 🎉</div>
+  <div class="dfoot"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#d7ef3a"/><g fill="#9fb51f"><circle cx="8" cy="9" r="1.6"/><circle cx="15" cy="7.5" r="1.6"/><circle cx="12" cy="13" r="1.6"/><circle cx="7.5" cy="16" r="1.6"/><circle cx="16.5" cy="15" r="1.6"/></g></svg>See you on the court</div>
 </nav>
 <main>
   <div class="status" id="st">Loading the ladder…</div>
@@ -910,7 +910,7 @@ $('tourneys').addEventListener('submit',async e=>{
 });
 
 // ---- Auto-update: home-screen apps on iPhone keep old copies. Bump APP_VERSION and version.json together on every release.
-const APP_VERSION='2026-12-12c';
+const APP_VERSION='2026-12-12d';
 async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VERSION){const u=new URL(location.href);if(u.searchParams.get('u')===j.v)return;u.searchParams.set('u',j.v);location.replace(u.toString())}}catch{}}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});addEventListener('pageshow',e=>{if(e.persisted)checkUpdate()});
