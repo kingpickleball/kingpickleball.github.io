@@ -794,7 +794,32 @@ async function load(){
   try{await refresh()}
   catch(err){$('st').textContent='The ladder can\u2019t be reached right now ('+(err?.message||err)+'). It will retry in a moment.'}
 }
-if(SUPABASE_KEY.startsWith('PASTE')||!window.supabase){$('st').textContent='This site isn\u2019t connected to its database yet.'}
+// Preview mode (?demo): made-up players, games and tournaments that live only in this browser tab. Nothing is saved.
+function loadDemo(){
+  const H=36e5,D=24*H,now=Date.now(),R=rng('demo'),pick=a=>a[Math.floor(R()*a.length)];
+  const names=['Alex','Brooke','Carlos','Dana','Eli','Faith','Grant','Hana','Isaac','Jules'];
+  players=names.map((n,i)=>({id:'00000000-0000-4000-8000-00000000000'+i,name:n,avatar:''}));
+  const ids=players.map(p=>p.id),skill={};ids.forEach((id,i)=>skill[id]=1+(names.length-i)*0.25);
+  const play=t=>{const pl=t.slice(0,4),s1=skill[pl[0]]+skill[pl[1]],s2=skill[pl[2]]+skill[pl[3]];return R()<s1/(s1+s2)?[[pl[0],pl[1]],[pl[2],pl[3]]]:[[pl[2],pl[3]],[pl[0],pl[1]]]};
+  games=[];let k=0;
+  for(let day=40;day>=1;day-=pick([1,2,2,3])){const base=now-day*D+17*H;
+    for(let g=0;g<pick([3,4,5,6]);g++){const sh=[...ids].sort(()=>R()-.5);const [w,l]=play(sh);games.push({id:'dg'+(k++),winners:w,losers:l,playedAt:base+g*20*6e4,score:''})}}
+  tours=[];entries=[];tmatches=[];
+  const mk=(id,name,pct,startDay,n,state,details)=>{const T={id,name,pct,potCap:POT_CAP,startsAt:state==='live'?now+startDay*D:Math.floor((now+startDay*D)/D)*D+H,details,finishedAt:null,schedule:null};tours.push(T);
+    const ents=[...ids].sort(()=>R()-.5).slice(0,n);ents.forEach((pid,i)=>entries.push({tid:id,pid,joinedAt:T.startsAt-(30-i)*H,place:null}));
+    if(state==='up')return;const sch=makeSchedule(id,ents),upto=state==='done'?sch.length:Math.floor(sch.length/2);
+    sch.slice(0,upto).forEach((m,i)=>{const [w,l]=play(m.slice(1));tmatches.push({id:id+'m'+i,tid:id,no:i+1,winners:w,losers:l,at:T.startsAt+(i+1)*15*6e4})})};
+  mk('demo-t1','Fall Kickoff',2,-35,8,'done','First one ever.');
+  mk('demo-t2','Turkey Smash',3,-21,6,'done','');
+  mk('demo-t3','Frosty Open',2,-9,10,'done','Two courts, rotating partners.');
+  mk('demo-t4','Holiday Cup',2.5,-(2/24),8,'live','');
+  mk('demo-t5','New Year Bash',3,3,0,'up','Sign up before it starts!');
+  ['0','1','2','4','6'].forEach((i,j)=>entries.push({tid:'demo-t5',pid:ids[+i],joinedAt:now-(5-j)*H,place:null}));
+  $('st').innerHTML='<b>Preview with made-up players and tournaments.</b> Nothing here is real or saved. <a href="./">Back to the real ladder</a>';
+  render();
+}
+if(/[?&]demo\b/.test(location.search)){loadDemo()}
+else if(SUPABASE_KEY.startsWith('PASTE')||!window.supabase){$('st').textContent='This site isn\u2019t connected to its database yet.'}
 else{
   db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
   load();renderPick();
