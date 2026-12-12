@@ -698,10 +698,6 @@ function tList(list,stage){
   const up=list.filter(d=>d!==feat&&stage(d)<2),past=list.filter(d=>stage(d)===2);
   if(up.length)h+=`<div class="tbanner">Upcoming</div>${up.map(tile).join('')}`;
   if(past.length)h+=`<div class="tbanner">Past</div>${past.map(tile).join('')}`;
-  const fin=list.filter(d=>stage(d)===2&&!d.cancelled);
-  if(fin.length){const L={};for(const d of fin)for(const e of d.ents){const x=L[e.pid]||(L[e.pid]={t:0,pod:0,net:0,n:0});x.n++;x.net+=(d.prize[e.pid]||0)-(d.paid[e.pid]||0);if(d.place[e.pid]===1)x.t++;if(d.place[e.pid])x.pod++}
-    const rows=Object.entries(L).sort((a,b)=>b[1].t-a[1].t||b[1].pod-a[1].pod||b[1].net-a[1].net);
-    h+=`<div class="tbanner">Champions</div><table class="rec"><thead><tr><th>Player</th><th class="n">Wins</th><th class="n">Top 3</th><th class="n">Played</th><th class="n">Net</th></tr></thead><tbody>${rows.map(([id,x])=>`<tr><td>${nm(id)}</td><td class="n">${x.t}</td><td class="n">${x.pod}</td><td class="n">${x.n}</td><td class="n ${x.net>=0?'up':'down'}">${fmt(x.net)}</td></tr>`).join('')}</tbody></table>`}
   return h;
 }
 function schedHtml(d,sg){const T=d.T,nm=id=>esc(name(id)),team=t=>t.map(nm).join(' & ');
