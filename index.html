@@ -562,7 +562,7 @@ function renderProfile(id){
   const table=(rows,head)=>rows.length?`<table class="rec"><thead><tr><th>${head}</th><th class="n">W–L</th><th class="n">Win %</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${esc(name(x.id))}</td><td class="n">${rec(x)}</td><td class="n">${pctf(x.p)}</td></tr>`).join('')}</tbody></table>`:'<p class="note">No games yet.</p>';
   $('prof').innerHTML=`<div class="ph"><div class="who2">${av(id,'lg')}<div><h2>${esc(p.name)}</h2><div class="sub">${!gp?'No games yet':c.inactive(id)?'Inactive · no games in over 10 days':`Rank #${rank} of ${ranked.length}`}</div>
       <label class="photo">${p.avatar?'Change photo':'Add photo'}<input type="file" accept="image/*" data-photo="${esc(id)}" hidden></label><div class="status" id="phst"></div></div></div><div class="big num">${Math.round(s.r)}</div></div>
-    <div class="stats">${stat(rec(s),'Wins–losses')}${stat(gp?pctf(s.w/gp):'–','Win rate')}${stat(s.s>0?s.s+' W':ls>0?ls+' L':'–','Current streak')}${stat(s.best||0,'Best win streak')}${stat(c.trk[id]?.days.size||0,'Days played')}${stat(Math.round(high),'Highest rating')}${stat(Math.round(low),'Lowest rating')}</div>
+    <div class="stats">${stat(rec(s),'Wins–losses')}${stat(gp?pctf(s.w/gp):'–','Win rate')}${stat(s.s>0?s.s+' W':ls>0?ls+' L':'–','Current streak')}${stat(s.best||0,'Best win streak')}${stat(c.trk[id]?.days.size||0,'Days played')}${stat(Math.round(high),'Highest rating')}${stat(Math.round(low),'Lowest rating')}${(()=>{const fin=Object.values(c.tdata).filter(d=>d.done&&!d.cancelled&&d.ents.some(e=>e.pid===id));if(!fin.length)return '';return stat(fin.filter(d=>d.place[id]===1).length,'Tournament wins')+stat(fin.filter(d=>d.place[id]).length,'Tournament top 3')})()}</div>
     <h3>Rating over time</h3>${h.length?`<div class="chart" id="pchart"></div><div class="axis"><span>First game</span><span>Latest</span></div>`:'<p class="note">The chart appears after the first game.</p>'}
     <h3>Badges</h3>${(()=>{const b=c.badges[id]||{},t=c.trk[id],ks=Object.keys(BADGES);
       const got=ks.filter(k=>b[k]),todo=ks.filter(k=>!b[k]);
@@ -698,10 +698,6 @@ function tList(list,stage){
   const up=list.filter(d=>d!==feat&&stage(d)<2),past=list.filter(d=>stage(d)===2);
   if(up.length)h+=`<div class="tbanner">Upcoming</div>${up.map(tile).join('')}`;
   if(past.length)h+=`<div class="tbanner">Past</div>${past.map(tile).join('')}`;
-  const fin=list.filter(d=>stage(d)===2&&!d.cancelled);
-  if(fin.length){const L={};for(const d of fin)for(const e of d.ents){const x=L[e.pid]||(L[e.pid]={t:0,pod:0,net:0,n:0});x.n++;x.net+=(d.prize[e.pid]||0)-(d.paid[e.pid]||0);if(d.place[e.pid]===1)x.t++;if(d.place[e.pid])x.pod++}
-    const rows=Object.entries(L).sort((a,b)=>b[1].t-a[1].t||b[1].pod-a[1].pod||b[1].net-a[1].net);
-    h+=`<div class="tbanner">Champions</div><table class="rec"><thead><tr><th>Player</th><th class="n">Wins</th><th class="n">Top 3</th><th class="n">Played</th><th class="n">Net</th></tr></thead><tbody>${rows.map(([id,x])=>`<tr><td>${nm(id)}</td><td class="n">${x.t}</td><td class="n">${x.pod}</td><td class="n">${x.n}</td><td class="n ${x.net>=0?'up':'down'}">${fmt(x.net)}</td></tr>`).join('')}</tbody></table>`}
   return h;
 }
 function schedHtml(d,sg){const T=d.T,nm=id=>esc(name(id)),team=t=>t.map(nm).join(' & ');
