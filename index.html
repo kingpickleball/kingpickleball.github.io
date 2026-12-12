@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pickleball ladder</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -907,6 +909,11 @@ $('tourneys').addEventListener('submit',async e=>{
     catch(err){tmsg[tid]='Could not save results ('+(err?.message||err)+').';renderTourneys()}}
 });
 
+// ---- Auto-update: home-screen apps on iPhone keep old copies. Bump APP_VERSION and version.json together on every release.
+const APP_VERSION='2026-12-12b';
+async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
+  if(j.v&&j.v!==APP_VERSION){const u=new URL(location.href);if(u.searchParams.get('u')===j.v)return;u.searchParams.set('u',j.v);location.replace(u.toString())}}catch{}}
+checkUpdate();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});addEventListener('pageshow',e=>{if(e.persisted)checkUpdate()});
 // ---- Personal PIN accounts ----
 const DEMO_PIN='1234';
 async function rpc(n,a){
