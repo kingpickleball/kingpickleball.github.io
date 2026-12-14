@@ -946,7 +946,9 @@ function sessInfo(S){
   inS.forEach(id=>rec[id]={w:0,l:0,d:0});
   for(const g of sg)for(const id of [...g.winners,...g.losers]){const r=rec[id]||(rec[id]={w:0,l:0,d:0});g.winners.includes(id)?r.w++:r.l++;r.d+=calc.deltas[g.id][id];last[id]=g.playedAt}
   const lg=sg[sg.length-1],court=lg&&lg.winners.every(id=>inS.includes(id))?lg.winners:null;
-  const wait=inS.filter(id=>!court||!court.includes(id)).map((id,i)=>({id,i,t:last[id]??-Infinity})).sort((a,b)=>a.t-b.t||a.i-b.i).map(x=>x.id);
+  // Winner stays on: longest wait comes on first. Among last game's losers, whoever has played the most games in a row sits first; ties are random (same on every phone).
+  const run={};for(const id of inS){let n=0;for(let k=sg.length-1;k>=0&&[...sg[k].winners,...sg[k].losers].includes(id);k--)n++;run[id]=n}
+  const wait=inS.filter(id=>!court||!court.includes(id)).map((id,i)=>({id,i,t:last[id]??-Infinity,n:run[id],r:last[id]!=null?rng(String(lg?.id)+id)():0})).sort((a,b)=>a.t-b.t||a.n-b.n||a.r-b.r||a.i-b.i).map(x=>x.id);
   const rows=Object.entries(rec).map(([id,r])=>({id,...r})).sort((a,b)=>b.w-a.w||a.l-b.l||b.d-a.d||name(a.id).localeCompare(name(b.id)));
   return {sg,rows,court,wait,inS};
 }
@@ -998,7 +1000,7 @@ function demoSess(n,a){
   if(n==='set_session_players'){S.players=[...new Set(a.pids)];return true}
   if(n==='end_session'){S.endedAt=Date.now();return true}}
 // ---- Auto-update: home-screen apps on iPhone keep old copies. Bump APP_VERSION and version.json together on every release.
-const APP_VERSION='2026-12-14a';
+const APP_VERSION='2026-12-14b';
 async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VERSION){const u=new URL(location.href);if(u.searchParams.get('u')===j.v)return;u.searchParams.set('u',j.v);location.replace(u.toString())}}catch{}}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});addEventListener('pageshow',e=>{if(e.persisted)checkUpdate()});
