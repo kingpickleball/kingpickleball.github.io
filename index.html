@@ -556,11 +556,9 @@ function renderPick(){
       <p class="note" style="margin:4px 0 0">${Math.abs(e-.5)<.03?'An even matchup.':e<.5?'An upset! The underdogs won.':'The favorites won.'}</p></div>`}
   else $('odds').innerHTML='';
   $('bd').innerHTML=dl._?`<h3>Points breakdown</h3><p class="note">An even match is worth ${K/2} points. Upsets and streaks change it from there. Both partners get the same base points.</p>`+[...w,...l].map(id=>why(dl,id)).join(''):'';
-  const four=w.length===2&&l.length===2,inSess=S&&S.players.includes(me)&&[...w,...l].every(x=>S.players.includes(x)),notIn=accounts&&me&&four&&![...w,...l].includes(me)&&!inSess;
+  const four=w.length===2&&l.length===2;
   $('save').textContent=accounts&&!me?'Log in to save':'Save game';
-  $('save').disabled=accounts&&!me?false:!four||saving||(!db&&!isDemo)||notIn;
-  const nim=S?'You can log games you played in, or any game between session players if you’re in the session too.':'You can only log games you played in.';
-  if(notIn)$('lst').textContent=nim;else if(/^You can (only )?log games you played in/.test($('lst').textContent))$('lst').textContent='';
+  $('save').disabled=accounts&&!me?false:!four||saving||(!db&&!isDemo);
 }
 function renderGames(){
   const tg=tmatches.filter(m=>calc.tdata[m.tid]?.results[m.no]===m).map(m=>({tm:m,playedAt:m.at}));
@@ -1000,7 +998,7 @@ function demoSess(n,a){
   if(n==='set_session_players'){S.players=[...new Set(a.pids)];return true}
   if(n==='end_session'){S.endedAt=Date.now();return true}}
 // ---- Auto-update: home-screen apps on iPhone keep old copies. Bump APP_VERSION and version.json together on every release.
-const APP_VERSION='2026-12-14b';
+const APP_VERSION='2026-12-14c';
 async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VERSION){const u=new URL(location.href);if(u.searchParams.get('u')===j.v)return;u.searchParams.set('u',j.v);location.replace(u.toString())}}catch{}}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});addEventListener('pageshow',e=>{if(e.persisted)checkUpdate()});
