@@ -943,13 +943,20 @@ function sessInfo(S){
   const inS=S.players.filter(id=>players.some(p=>p.id===id));
   inS.forEach(id=>rec[id]={w:0,l:0,d:0});
   for(const g of sg)for(const id of [...g.winners,...g.losers]){const r=rec[id]||(rec[id]={w:0,l:0,d:0});g.winners.includes(id)?r.w++:r.l++;r.d+=calc.deltas[g.id][id];last[id]=g.playedAt}
-  const lg=sg[sg.length-1],court=lg&&lg.winners.every(id=>inS.includes(id))?lg.winners:null;
-  // Winner stays on: longest wait comes on first. Among last game's losers, whoever has played the most games in a row sits first; ties are random (same on every phone).
-  const run={};for(const id of inS){let n=0;for(let k=sg.length-1;k>=0&&[...sg[k].winners,...sg[k].losers].includes(id);k--)n++;run[id]=n}
-  const wait=inS.filter(id=>!court||!court.includes(id)).map((id,i)=>({id,i,t:last[id]??-Infinity,n:run[id],r:last[id]!=null?rng(String(lg?.id)+id)():0})).sort((a,b)=>a.t-b.t||a.n-b.n||a.r-b.r||a.i-b.i).map(x=>x.id);
+  const {court,wait}=queue(S,sg,inS);
   const rows=Object.entries(rec).map(([id,r])=>({id,...r})).sort((a,b)=>b.w-a.w||a.l-b.l||b.d-a.d||name(a.id).localeCompare(name(b.id)));
   return {sg,rows,court,wait,inS};
 }
+// Winner stays on: longest wait comes on first. Among last game's losers, whoever has played the most games in a row sits first; ties are random (same on every phone).
+function queue(S,sg,inS){
+  const lg=sg[sg.length-1],court=lg&&lg.winners.every(id=>inS.includes(id))?lg.winners:null,last={},run={};
+  sg.forEach((g,k)=>{for(const id of [...g.winners,...g.losers])last[id]=k});
+  for(const id of inS){let n=0;for(let k=sg.length-1;k>=0&&[...sg[k].winners,...sg[k].losers].includes(id);k--)n++;run[id]=n}
+  const wait=inS.filter(id=>!court||!court.includes(id)).map((id,i)=>({id,i,t:last[id]??-1,n:run[id],r:last[id]!=null?rng(S.id+':'+sg.length+':'+id)():0})).sort((a,b)=>a.t-b.t||a.n-b.n||a.r-b.r||a.i-b.i).map(x=>x.id);
+  return {court,wait};
+}
+// Who comes off after the next game, for each possible winner.
+function offNext(S,I,w,l){const g={winners:w,losers:l},q=queue(S,[...I.sg,g],I.inS);if(!q.court||q.wait.length<2)return [];const on=new Set([...q.court,...q.wait.slice(0,2)]);return [...w,...l].filter(id=>!on.has(id))}
 const tmName=t=>t.map(x=>esc(name(x))).join(' & ');
 const timeF=t=>new Date(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
 function renderSess(){
@@ -966,6 +973,8 @@ function renderSess(){
     H.push(`<div class="upnext"><div class="lbl">Up next</div><div class="vs"><span>${tmName(I.court)} <span class="chip" style="margin:0">On court</span></span><span>vs</span><span>${tmName(ch)}</span></div>
       <div class="bar"><i style="width:${(e*100).toFixed(1)}%"></i><i style="width:${(100-e*100).toFixed(1)}%"></i></div><div class="pct"><span>${pctf(e)} chance</span><span>${pctf(1-e)} chance</span></div>
       <div class="acts"><button type="button" data-sw="${esc(I.court.join(','))}|${esc(ch.join(','))}">${tmName(I.court)} won</button><button type="button" data-sw="${esc(ch.join(','))}|${esc(I.court.join(','))}">${tmName(ch)} won</button></div>
+      ${(()=>{const a=offNext(S,I,I.court,ch),b=offNext(S,I,ch,I.court),nm=x=>x.map(y=>`<b>${esc(name(y))}</b>`).join(' & ');
+        return a.length||b.length?`<div class="wait">Off next: ${a.length?`if ${tmName(I.court)} win, ${nm(a)}`:''}${a.length&&b.length?'; ':''}${b.length?`if ${tmName(ch)} win, ${nm(b)}`:''}</div>`:''})()}
       ${I.wait.length>2?`<div class="wait">Then waiting: ${I.wait.slice(2).map(x=>esc(name(x))).join(', ')}</div>`:''}</div>`)}
   else if(!I.sg.length)H.push(`<p class="note">Log the first game below. After that, winners stay on and this shows who’s up next.</p>`);
   else if(I.wait.length<2)H.push(`<p class="note">Add more players to see who’s up next.</p>`);
@@ -998,7 +1007,7 @@ function demoSess(n,a){
   if(n==='set_session_players'){S.players=[...new Set(a.pids)];return true}
   if(n==='end_session'){S.endedAt=Date.now();return true}}
 // ---- Auto-update: home-screen apps on iPhone keep old copies. Bump APP_VERSION and version.json together on every release.
-const APP_VERSION='2026-12-14c';
+const APP_VERSION='2026-12-14d';
 async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VERSION){const u=new URL(location.href);if(u.searchParams.get('u')===j.v)return;u.searchParams.set('u',j.v);location.replace(u.toString())}}catch{}}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});addEventListener('pageshow',e=>{if(e.persisted)checkUpdate()});
