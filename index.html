@@ -514,7 +514,7 @@ function render(){
     const pl=ld&&ld.pl[p.id],rk=i+1,pr=prevRank[p.id];
     const rmove=!inact&&gp&&pr&&pr!==rk?`<span class="rkmv ${pr>rk?'up':'down'}">${pr>rk?'↑':'↓'}${Math.abs(pr-rk)}</span>`:'';
     return `<div class="row${!inact&&i===0&&gp?' lead':''}${inact?' inact':''}" data-id="${esc(p.id)}" role="button" tabindex="0" aria-label="Open ${esc(p.name)}'s profile"><div class="rk">${inact||!gp?'–':rk}${rmove}</div>
-      <div class="who2">${av(p.id)}<div><div class="nm">${esc(p.name)}${chip}</div><div class="sub">${p.w}W ${p.l}L${gp?' · '+Math.round(100*p.w/gp)+'% wins':''}${inact?` · last played ${esc(dayLabel(c.trk[p.id].lastDay,{month:'short',day:'numeric'}))}`:''}</div></div></div>
+      <div class="who2">${av(p.id)}<div><div class="nm">${esc(p.name)}${chip}</div><div class="sub">${p.w}W ${p.l}L${inact?` · last played ${esc(dayLabel(c.trk[p.id].lastDay,{month:'short',day:'numeric'}))}`:''}</div></div></div>
       <div class="rtw"><div class="rt num">${Math.round(p.r)}</div>${pl&&!inact?arrow(pl.d):''}</div></div>`};
   $('mvnote').textContent=ld?`Arrows show changes from ${c.lastDay===c.today?'today':dayLabel(c.lastDay)}'s games.`:'';
   $('rows').innerHTML=all.length?act.map((p,i)=>row(p,i,false)).join('')+(ina.length?`<h3 class="inh">Inactive <span class="sub">no games in over 10 days</span></h3>`+ina.map((p,i)=>row(p,i,true)).join(''):'')
