@@ -748,7 +748,8 @@ function renderDaily(){
       <table class="rec"><thead><tr><th>Player</th><th class="n">W–L</th><th class="n">Win %</th></tr></thead><tbody>${[...ids].sort((a,b)=>pl[b].w/(pl[b].w+pl[b].l)-pl[a].w/(pl[a].w+pl[a].l)||pl[b].w-pl[a].w).map(id=>`<tr><td>${nm(id)}</td><td class="n">${pl[id].w}–${pl[id].l}</td><td class="n">${pctf(pl[id].w/(pl[id].w+pl[id].l))}</td></tr>`).join('')}</tbody></table></div>`}).join('');
 }
 function renderTeams(){
-  $('tpick').innerHTML=[...players].sort((a,b)=>a.name.localeCompare(b.name)).map(p=>
+  const S=liveSess();
+  $('tpick').innerHTML=[...players].filter(p=>!S||S.players.includes(p.id)||tsel.includes(p.id)).sort((a,b)=>a.name.localeCompare(b.name)).map(p=>
     `<button type="button" data-id="${esc(p.id)}" class="${tsel.includes(p.id)?'w':''}" aria-pressed="${tsel.includes(p.id)}">${av(p.id,'sm')}${esc(p.name)}</button>`).join('');
   tsel=tsel.filter(id=>players.some(p=>p.id===id));
   if(tsel.length!==4){$('tout').innerHTML=`<p class="note">${tsel.length}/4 picked.</p>`;return}
@@ -1007,7 +1008,7 @@ function demoSess(n,a){
   if(n==='set_session_players'){S.players=[...new Set(a.pids)];return true}
   if(n==='end_session'){S.endedAt=Date.now();return true}}
 // ---- Auto-update: home-screen apps on iPhone keep old copies. Bump APP_VERSION and version.json together on every release.
-const APP_VERSION='2026-12-14d';
+const APP_VERSION='2026-12-14e';
 async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VERSION){const u=new URL(location.href);if(u.searchParams.get('u')===j.v)return;u.searchParams.set('u',j.v);location.replace(u.toString())}}catch{}}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});addEventListener('pageshow',e=>{if(e.persisted)checkUpdate()});
