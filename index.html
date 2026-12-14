@@ -818,7 +818,7 @@ function renderTourneys(){
     const opts=[...players].filter(p=>!inIds.includes(p.id)).sort((a,b)=>a.name.localeCompare(b.name));
     const n=d.ents.length,nm2=n>=4?makeSchedule(T.id,inIds,T.days).length:0;
     const join=accounts?(!me?`<button class="go" data-login>Log in to join</button><div class="status">${esc(msg)}</div>`
-        :`${inIds.includes(me)?`<p class="note">You're in! Tap ✕ next to your name to leave.</p>`:`<form class="tj" data-t="${esc(T.id)}"><input type="hidden" name="pid" value="${esc(me)}"><button class="go" type="submit">Join (pays ${Math.max(1,Math.round(rOf(me)*T.pct/100))} points)</button></form>`}<div class="status">${esc(msg)}</div>`)
+        :`${inIds.includes(me)?`<p class="note">You're in! Tap ✕ next to your name to leave.</p>`:`<form class="tj" data-t="${esc(T.id)}"><input type="hidden" name="pid" value="${esc(me)}"><button class="go" type="submit">Join (pays ${Math.max(1,Math.round(rOf(me)*T.pct/100))} points)</button><div class="status">${esc(msg)}</div></form>`}${inIds.includes(me)?`<div class="status">${esc(msg)}</div>`:''}`)
         +`<p class="note" style="margin-top:6px">Joining and leaving close ${esc(closeF(T))}. ${n>=4?`With ${n} players it’s ${nm2} matches, about ${Math.round(nm2*4/n)} games each${T.days>1?`, over ${T.days} days. Each day everyone partners with everyone once`:''}.`:'It needs at least 4 players.'}</p>`
       :`<form class="tj" data-t="${esc(T.id)}"><div class="add" style="flex-wrap:wrap"><select name="pid" style="flex:1 1 160px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:16px Barlow,sans-serif;padding:0 8px">
         <option value="">Who's joining?</option>${opts.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} (pays ${Math.max(1,Math.round(rOf(p.id)*T.pct/100))})</option>`).join('')}</select>
@@ -929,7 +929,7 @@ $('tourneys').addEventListener('click',async e=>{
 function confirmLeave(b,pid){if(b.dataset.arm)return true;b.dataset.arm=1;b.textContent='Remove?';b.style.color='var(--down)';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='✕';b.style.color=''}},4000);return false}
 $('tourneys').addEventListener('submit',async e=>{
   e.preventDefault();if(!db)return;const f=e.target,tid=f.dataset.t,d=calc.tdata[tid];if(!d)return;
-  const st=f.querySelector('.status');
+  const st=f.querySelector('.status')||{set textContent(v){}};
   if(f.classList.contains('tj')){const pid=f.elements.pid.value;if(!pid){st.textContent='Pick a player first.';return}
     st.textContent='Joining…';
     try{if(accounts)await rpc('join_tournament',{tok,t_id:tid});else{const {error}=await db.from('tournament_entries').insert({tournament_id:tid,player_id:pid});if(error)throw error}tmsg[tid]=`${name(pid)} is in! ${Math.max(1,Math.round(rOf(pid)*d.T.pct/100))} points went into the pot.`;await refresh()}
