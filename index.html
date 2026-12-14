@@ -774,6 +774,8 @@ $('tout').addEventListener('click',e=>{const b=e.target.closest('button[data-s]'
 
 const PLACE={1:'1st',2:'2nd',3:'3rd'};
 const multTag=m=>m==null?'':`<span class="sub ${m>1.005?'up':m<0.995?'down':''}" style="font-weight:700">×${m.toFixed(2)}</span>`;
+const closeF=T=>T.manual?'when Kingston starts it':whenF(T.startsAt);
+const startF=T=>T.manual?'Starts when Kingston says go':'Starts '+whenF(T.startsAt);
 const whenF=t=>new Date(t).toLocaleString([], {weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 const rOf=id=>(calc.st[id]||{r:START}).r;
 let openDet=new Set();
@@ -787,7 +789,7 @@ function renderTourneys(){
   if(!detail){$('tourneys').innerHTML=tList(list,stage);saveSchedules();return}
   $('tourneys').innerHTML='<button class="back" data-tback>‹ Tournaments</button>'+[detail].map(d=>{const T=d.T,sg=stage(d),inIds=d.ents.map(e=>e.pid),msg=tmsg[T.id]||'';
     const status=sg===0?`<span class="chip">Open to join</span>`:sg===1?`<span class="chip">Playing now</span>`:d.cancelled?`<span class="chip new">Cancelled</span>`:`<span class="chip new">Finished</span>`;
-    const head=`<div class="dh"><h3>${esc(T.name)}${status}</h3><span class="sub">${esc(whenF(T.startsAt))}</span></div>
+    const head=`<div class="dh"><h3>${esc(T.name)}${status}</h3><span class="sub">${esc(sg===0?startF(T):whenF(T.startsAt))}</span></div>
       ${d.cancelled?`<p class="note">Fewer than 4 players joined, so it was cancelled and everyone got their points back.</p>`:`<div class="tstats"><div><b>${T.pct}%</b><span>Buy-in</span></div><div><b>${d.ents.length}</b><span>Players</span></div><div><b>${Math.round(d.pot)}</b><span>Pot (max ${T.potCap})</span></div></div>`}
       ${d.over?`<p class="note">The pot is full. Everyone gets back the extra over ${T.potCap} when it starts.</p>`:d.refund>0&&!d.cancelled?`<p class="note">The pot hit its ${T.potCap}-point max, so everyone got ${Math.round(d.refund*100)}% of their buy-in back.</p>`:''}
       ${T.details?`<p class="note">${esc(T.details)}</p>`:''}`;
@@ -810,12 +812,14 @@ function renderTourneys(){
     const n=d.ents.length,nm2=n>=4?makeSchedule(T.id,inIds).length:0;
     const join=accounts?(!me?`<button class="go" data-login>Log in to join</button><div class="status">${esc(msg)}</div>`
         :`${inIds.includes(me)?`<p class="note">You're in! Tap ✕ next to your name to leave.</p>`:`<form class="tj" data-t="${esc(T.id)}"><input type="hidden" name="pid" value="${esc(me)}"><button class="go" type="submit">Join (pays ${Math.max(1,Math.round(rOf(me)*T.pct/100))} points)</button></form>`}<div class="status">${esc(msg)}</div>`)
-        +`<p class="note" style="margin-top:6px">Joining and leaving close ${esc(whenF(T.startsAt))}. ${n>=4?`With ${n} players it’s ${nm2} matches, about ${Math.round(nm2*4/n)} games each.`:'It needs at least 4 players.'}</p>`
+        +`<p class="note" style="margin-top:6px">Joining and leaving close ${esc(closeF(T))}. ${n>=4?`With ${n} players it’s ${nm2} matches, about ${Math.round(nm2*4/n)} games each.`:'It needs at least 4 players.'}</p>`
       :`<form class="tj" data-t="${esc(T.id)}"><div class="add" style="flex-wrap:wrap"><select name="pid" style="flex:1 1 160px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:16px Barlow,sans-serif;padding:0 8px">
         <option value="">Who's joining?</option>${opts.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} (pays ${Math.max(1,Math.round(rOf(p.id)*T.pct/100))})</option>`).join('')}</select>
         <button class="go" type="submit">Join (${T.pct}% of rating)</button></div><div class="status">${esc(msg)}</div></form>
-        <p class="note" style="margin-top:6px">Joining and leaving close ${esc(whenF(T.startsAt))}. ${n>=4?`With ${n} players it’s ${nm2} matches, about ${Math.round(nm2*4/n)} games each.`:'It needs at least 4 players.'}</p>`;
-    return `<div class="day">${head}${prizeBox}<h3>Players</h3>${who}${join}</div>`}).join('');
+        <p class="note" style="margin-top:6px">Joining and leaving close ${esc(closeF(T))}. ${n>=4?`With ${n} players it’s ${nm2} matches, about ${Math.round(nm2*4/n)} games each.`:'It needs at least 4 players.'}</p>`;
+    const startBox=!T.manual?'':tarm===T.id+'|start'?`<form class="ts pw" data-t="${esc(T.id)}"><label>Admin password to start the tournament now</label><div class="add"><input name="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="Password"><button class="go" type="submit">Start now</button><button class="sec" type="button" data-tcancel>Cancel</button></div><div class="status">${esc(tmsg[T.id+'|start']||'')}</div></form>`
+      :`<button class="lnk" data-tstart="${esc(T.id)}" style="margin-top:10px">Start the tournament now (admin)</button>`;
+    return `<div class="day">${head}${prizeBox}<h3>Players</h3>${who}${join}${startBox}</div>`}).join('');
   saveSchedules();
 }
 function renderHome(act){
@@ -835,7 +839,7 @@ function renderHome(act){
   const ft=live.find(d=>d.T.startsAt<=now)||live.find(d=>d.T.startsAt>now);
   if(ft){const T=ft.T,on=T.startsAt<=now;
     H.push(`<button class="tfeat" data-go="t-${esc(T.id)}"><span class="tfl">${on?'Playing now':'Next tournament'}</span><span class="tfn">${esc(T.name)}</span>
-      <span class="tft">${on?'Tap to see standings and matches':`Starts ${esc(whenF(T.startsAt))}`}</span>
+      <span class="tft">${on?'Tap to see standings and matches':esc(startF(T))}</span>
       <span class="tfs"><span><b>${ft.ents.length}</b>players</span><span><b>${Math.round(ft.pot)}</b>pot</span><span><b>${T.pct}%</b>buy-in</span></span><span class="tfgo">${on?'Follow along':'Join'} ›</span></button>`)}
   if(c.lastDay){const day=c.days[c.lastDay],lbl=c.lastDay===c.today?'Today':dayLabel(c.lastDay);
     H.push(`<div class="hcard"><h3>${esc(lbl)}</h3><div class="recapline"><span>${day.games.length} game${day.games.length===1?'':'s'}${day.mvp?` · Player of the day: <b>${esc(name(day.mvp))}</b>`:''}</span></div>
@@ -852,11 +856,11 @@ function tList(list,stage){
   const tile=d=>{const T=d.T,sg=stage(d),w=sg===2&&!d.cancelled?champ(d):[];
     return `<button class="ttile" data-topen="${esc(T.id)}"><span class="ttn">${esc(T.name)}</span>
       <span class="ttb"><b>${T.pct}%</b><i>buy-in</i></span>
-      <span class="tts">${d.cancelled?'Cancelled':sg===2?(w.length?'🏆 '+w.map(nm).join(' & '):'Finished'):sg===1?'Playing now':esc(dayLabel(dayKey(T.startsAt),{weekday:'short',month:'short',day:'numeric'}))}</span><span class="ttc">›</span></button>`};
+      <span class="tts">${d.cancelled?'Cancelled':sg===2?(w.length?'🏆 '+w.map(nm).join(' & '):'Finished'):sg===1?'Playing now':T.manual?'Starts soon':esc(dayLabel(dayKey(T.startsAt),{weekday:'short',month:'short',day:'numeric'}))}</span><span class="ttc">›</span></button>`};
   let h='';
   if(feat){const T=feat.T,sg=stage(feat),done=Object.keys(feat.results).length,top=Math.round(feat.pot*SPLIT[0]);
     h+=`<button class="tfeat" data-topen="${esc(T.id)}"><span class="tfl">${sg===1?'Playing now':'Next tournament'}</span><span class="tfn">${esc(T.name)}</span>
-      <span class="tft">${sg===1?`${done} of ${feat.sched.length} matches played`:`Starts in ${ago(T.startsAt-now)}`}</span>
+      <span class="tft">${sg===1?`${done} of ${feat.sched.length} matches played`:T.manual?esc(startF(T)):`Starts in ${ago(T.startsAt-now)}`}</span>
       <span class="tfs"><span><b>${T.pct}%</b>buy-in</span><span><b>${feat.ents.length}</b>players</span><span><b>${top}</b>top prize</span></span><span class="tfgo">${sg===0?'Join':'View'} ›</span></button>`}
   const up=list.filter(d=>d!==feat&&stage(d)<2),past=list.filter(d=>stage(d)===2);
   if(up.length)h+=`<div class="tbanner">Upcoming</div>${up.map(tile).join('')}`;
@@ -895,6 +899,7 @@ $('tourneys').addEventListener('click',async e=>{
   if(e.target.closest('[data-tback]')){go('tourneys');return}
   const r=e.target.closest('[data-tres]');if(r){tres=r.dataset.tres;tmsg[tres]='';renderTourneys();return}
   if(e.target.closest('[data-tcancel]')){tarm=null;renderTourneys();return}
+  const sb=e.target.closest('[data-tstart]');if(sb){tarm=sb.dataset.tstart+'|start';tmsg[tarm]='';renderTourneys();document.querySelector('form.ts input')?.focus();return}
   const u=e.target.closest('[data-tundo]');if(u){tarm=u.dataset.tundo+'|undo';renderTourneys();document.querySelector('form.tu input')?.focus();return}
   const w=e.target.closest('[data-twin]');if(w&&db){const [tid,no,side]=w.dataset.twin.split('|'),key=tid+'|'+no;
     if(tarm!==key+'|w'+side){tarm=key+'|w'+side;renderTourneys();return}
@@ -920,6 +925,12 @@ $('tourneys').addEventListener('submit',async e=>{
     st.textContent='Joining…';
     try{if(accounts)await rpc('join_tournament',{tok,t_id:tid});else{const {error}=await db.from('tournament_entries').insert({tournament_id:tid,player_id:pid});if(error)throw error}tmsg[tid]=`${name(pid)} is in! ${Math.max(1,Math.round(rOf(pid)*d.T.pct/100))} points went into the pot.`;await refresh()}
     catch(err){tmsg[tid]=err?.code==='23505'?'Already joined.':err?.code==='42501'?'Joining is closed for this tournament.':'Could not join ('+errMsg(err)+').';renderTourneys()}
+    return}
+  if(f.classList.contains('ts')){const pin=f.elements.pin.value,key=tid+'|start';if(!pin)return;st.textContent='Starting…';
+    try{const {data,error}=await db.rpc('start_tournament',{t_id:tid,pin});if(error)throw error;
+      if(data!==true){tmsg[key]='Wrong password, or it already started. Too many wrong tries locks it for 15 minutes.';renderTourneys();return}
+      tarm=null;tmsg[key]='';await refresh()}
+    catch(err){tmsg[key]='Could not start ('+(err?.message||err)+').';renderTourneys()}
     return}
   if(f.classList.contains('tu')){const pin=f.elements.pin.value,no=+f.dataset.no,key=tid+'|'+no;if(!pin)return;
     const m=d.results[no];if(!m)return;st.textContent='Checking…';
@@ -1171,7 +1182,7 @@ async function refresh(){
     db.from('play_sessions').select('*').order('started_at',{ascending:false}).limit(50)]);
   sessions=(ss?.error||!ss?[]:ss.data).map(r=>({id:r.id,startedAt:Date.parse(r.started_at),endedAt:r.ended_at?Date.parse(r.ended_at):null,players:Array.isArray(r.player_ids)?r.player_ids:[],away:Array.isArray(r.away)?r.away:[]})).filter(x=>!isNaN(x.startedAt));
   if(p.error||g.error)throw p.error||g.error;
-  tours=(tt.error?[]:tt.data).map(r=>({id:r.id,name:String(r.name||'Tournament'),pct:Math.min(50,Math.max(0,+r.buy_in_pct||0)),potCap:r.pot_cap>0?+r.pot_cap:POT_CAP,schedule:Array.isArray(r.schedule)?r.schedule:null,startsAt:Date.parse(r.starts_at),details:String(r.details||''),finishedAt:r.finished_at?Date.parse(r.finished_at):null})).filter(T=>!isNaN(T.startsAt));
+  tours=(tt.error?[]:tt.data).map(r=>({id:r.id,name:String(r.name||'Tournament'),pct:Math.min(50,Math.max(0,+r.buy_in_pct||0)),potCap:r.pot_cap>0?+r.pot_cap:POT_CAP,schedule:Array.isArray(r.schedule)?r.schedule:null,startsAt:Date.parse(r.starts_at),details:String(r.details||''),manual:!!r.manual_start,finishedAt:r.finished_at?Date.parse(r.finished_at):null})).filter(T=>!isNaN(T.startsAt));
   tmatches=(tm?.error||!tm?[]:tm.data).map(r=>({id:r.id,tid:r.tournament_id,no:+r.match_no,winners:r.winners||[],losers:r.losers||[],at:Date.parse(r.created_at)})).filter(m=>!isNaN(m.at));
   entries=(te.error?[]:te.data).map(r=>({tid:r.tournament_id,pid:r.player_id,joinedAt:Date.parse(r.joined_at),place:r.place==null?null:+r.place})).filter(e=>!isNaN(e.joinedAt));
   players=p.data.map(r=>({id:r.id,name:String(r.name||'Player'),avatar:typeof r.avatar_url==='string'&&r.avatar_url.startsWith(SUPABASE_URL+'/storage/')?r.avatar_url:''}));
