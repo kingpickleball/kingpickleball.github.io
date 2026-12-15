@@ -910,51 +910,51 @@ $('tourneys').addEventListener('click',async e=>{
   if(e.target.closest('[data-tcancel]')){tarm=null;renderTourneys();return}
   const sb=e.target.closest('[data-tstart]');if(sb){tarm=sb.dataset.tstart+'|start';tmsg[tarm]='';renderTourneys();document.querySelector('form.ts input')?.focus();return}
   const u=e.target.closest('[data-tundo]');if(u){tarm=u.dataset.tundo+'|undo';renderTourneys();document.querySelector('form.tu input')?.focus();return}
-  const w=e.target.closest('[data-twin]');if(w&&db){const [tid,no,side]=w.dataset.twin.split('|'),key=tid+'|'+no;
+  const w=e.target.closest('[data-twin]');if(w&&(db||isDemo)){const [tid,no,side]=w.dataset.twin.split('|'),key=tid+'|'+no;
     if(tarm!==key+'|w'+side){tarm=key+'|w'+side;renderTourneys();return}
     tarm=null;const m=calc.tdata[tid]?.sched[+no-1];if(!m)return;const t1=m.slice(1,3),t2=m.slice(3,5),[wn,ls]=side==='1'?[t1,t2]:[t2,t1];
     if(accounts&&!me){openAcct();return}
-    if(accounts&&!m.slice(1).includes(me)){tmsg[key]='Only the 4 players in this match can enter the result.';renderTourneys();return}
+    if(accounts&&!isDemo&&!m.slice(1).includes(me)){tmsg[key]='Only the 4 players in this match can enter the result.';renderTourneys();return}
     tmsg[key]='Saving…';renderTourneys();
-    try{if(accounts)await rpc('record_match',{tok,t_id:tid,match_no:+no,winners:wn,losers:ls});else{const {error}=await db.from('tournament_matches').insert({tournament_id:tid,match_no:+no,winners:wn,losers:ls});if(error)throw error}tmsg[key]='';await refresh()}
-    catch(err){tmsg[key]=err?.code==='23505'?'Someone already saved this match.':'Could not save ('+errMsg(err)+').';await refresh().catch(()=>renderTourneys())}
+    try{if(accounts)await rpc('record_match',{tok,t_id:tid,match_no:+no,winners:wn,losers:ls});else{const {error}=await db.from('tournament_matches').insert({tournament_id:tid,match_no:+no,winners:wn,losers:ls});if(error)throw error}tmsg[key]='';await tReload()}
+    catch(err){tmsg[key]=err?.code==='23505'?'Someone already saved this match.':'Could not save ('+errMsg(err)+').';await tReload().catch(()=>renderTourneys())}
     return}
   if(e.target.closest('[data-trcancel]')){tres=null;renderTourneys();return}
-  const lv=e.target.closest('[data-leave]');if(lv&&db){const [tid,pid]=lv.dataset.leave.split('|');
+  const lv=e.target.closest('[data-leave]');if(lv&&(db||isDemo)){const [tid,pid]=lv.dataset.leave.split('|');
     if(!confirmLeave(lv,pid))return;
-    try{if(accounts)await rpc('leave_tournament',{tok,t_id:tid});else{const {error}=await db.from('tournament_entries').delete().eq('tournament_id',tid).eq('player_id',pid);if(error)throw error}tmsg[tid]=`${name(pid)} left. Their points are back.`;await refresh()}
+    try{if(accounts)await rpc('leave_tournament',{tok,t_id:tid});else{const {error}=await db.from('tournament_entries').delete().eq('tournament_id',tid).eq('player_id',pid);if(error)throw error}tmsg[tid]=`${name(pid)} left. Their points are back.`;await tReload()}
     catch(err){tmsg[tid]='Could not remove them ('+errMsg(err)+').';renderTourneys()}}
   if(e.target.closest('[data-login]')){openAcct();return}
 });
 function confirmLeave(b,pid){if(b.dataset.arm)return true;b.dataset.arm=1;b.textContent='Remove?';b.style.color='var(--down)';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='✕';b.style.color=''}},4000);return false}
 $('tourneys').addEventListener('submit',async e=>{
-  e.preventDefault();if(!db)return;const f=e.target,tid=f.dataset.t,d=calc.tdata[tid];if(!d)return;
+  e.preventDefault();if(!db&&!isDemo)return;const f=e.target,tid=f.dataset.t,d=calc.tdata[tid];if(!d)return;
   const st=f.querySelector('.status')||{set textContent(v){}};
   if(f.classList.contains('tj')){const pid=f.elements.pid.value;if(!pid){st.textContent='Pick a player first.';return}
     st.textContent='Joining…';
-    try{if(accounts)await rpc('join_tournament',{tok,t_id:tid});else{const {error}=await db.from('tournament_entries').insert({tournament_id:tid,player_id:pid});if(error)throw error}tmsg[tid]=`${name(pid)} is in! ${Math.max(1,Math.round(rOf(pid)*d.T.pct/100))} points went into the pot.`;await refresh()}
+    try{if(accounts)await rpc('join_tournament',{tok,t_id:tid});else{const {error}=await db.from('tournament_entries').insert({tournament_id:tid,player_id:pid});if(error)throw error}tmsg[tid]=`${name(pid)} is in! ${Math.max(1,Math.round(rOf(pid)*d.T.pct/100))} points went into the pot.`;await tReload()}
     catch(err){tmsg[tid]=err?.code==='23505'?'Already joined.':err?.code==='42501'?'Joining is closed for this tournament.':'Could not join ('+errMsg(err)+').';renderTourneys()}
     return}
   if(f.classList.contains('ts')){const pin=f.elements.pin.value,key=tid+'|start';if(!pin)return;st.textContent='Starting…';
-    try{const {data,error}=await db.rpc('start_tournament',{t_id:tid,pin});if(error)throw error;
+    try{const data=await rpc('start_tournament',{t_id:tid,pin});
       if(data!==true){tmsg[key]='Wrong password, or it already started. Too many wrong tries locks it for 15 minutes.';renderTourneys();return}
-      tarm=null;tmsg[key]='';await refresh()}
+      tarm=null;tmsg[key]='';await tReload()}
     catch(err){tmsg[key]='Could not start ('+(err?.message||err)+').';renderTourneys()}
     return}
   if(f.classList.contains('tu')){const pin=f.elements.pin.value,no=+f.dataset.no,key=tid+'|'+no;if(!pin)return;
     const m=d.results[no];if(!m)return;st.textContent='Checking…';
-    try{const {data,error}=await db.rpc('undo_tournament_match',{match_id:m.id,pin});if(error)throw error;
+    try{const data=await rpc('undo_tournament_match',{match_id:m.id,pin});
       if(data!==true){tmsg[key]='Wrong password. Too many wrong tries locks it for 15 minutes.';renderTourneys();return}
-      tarm=null;tmsg[key]='';await refresh()}
+      tarm=null;tmsg[key]='';await tReload()}
     catch(err){tmsg[key]='Could not undo ('+(err?.message||err)+').';renderTourneys()}
     return}
   if(f.classList.contains('tr')){const pin=f.elements.pin.value,by={1:[],2:[],3:[]};
     for(const x of d.ents){const v=f.elements[x.pid]?.value;if(v)by[v].push(x.pid)}
     if(!by[1].length){st.textContent='Pick who finished 1st.';return}if(!pin){st.textContent='Enter the admin password.';return}
     st.textContent='Saving…';
-    try{const {data,error}=await db.rpc('finish_tournament',{t_id:tid,first:by[1],second:by[2],third:by[3],pin});if(error)throw error;
+    try{const data=await rpc('finish_tournament',{t_id:tid,first:by[1],second:by[2],third:by[3],pin});
       if(data!==true){tmsg[tid]='Wrong password. Too many wrong tries locks it for 15 minutes.';renderTourneys();return}
-      tres=null;tmsg[tid]='';await refresh()}
+      tres=null;tmsg[tid]='';await tReload()}
     catch(err){tmsg[tid]='Could not save results ('+(err?.message||err)+').';renderTourneys()}}
 });
 
@@ -1068,7 +1068,18 @@ function demoRpc(n,a){
   if(n==='log_out'||n==='change_pin')return true;
   if(n==='rename_me'){const p=players.find(x=>x.id===me);if(p)p.name=a.new_name.trim();return true}
   if(n==='reset_pin'){if(a.pin!=='admin')return false;claimed.delete(a.pid);return true}
+  if(/tournament|record_match/.test(n))return demoTour(n,a);
   throw new Error('Preview only, nothing is saved')}
+function demoTour(n,a){const T=tours.find(t=>t.id===a.t_id),now=Date.now();
+  if(n==='join_tournament'){if(!T||T.finishedAt||T.startsAt<=now)throw new Error('Joining is closed for this tournament');if(!entries.some(e=>e.tid===T.id&&e.pid===me))entries.push({tid:T.id,pid:me,joinedAt:now,place:null});return true}
+  if(n==='leave_tournament'){const i=entries.findIndex(e=>e.tid===a.t_id&&e.pid===me);if(i<0||!T||T.startsAt<=now)throw new Error('You can only leave before it starts');entries.splice(i,1);return true}
+  if(n==='record_match'){if(tmatches.some(m=>m.tid===a.t_id&&m.no===a.match_no))throw Object.assign(new Error('dup'),{code:'23505'});tmatches.push({id:'dm'+now,tid:a.t_id,no:a.match_no,winners:a.winners,losers:a.losers,at:now});return true}
+  if(a.pin!=='admin')return false;
+  if(n==='start_tournament'){if(!T||!T.manual||T.startsAt<=now)return false;T.startsAt=now;T.manual=false;return true}
+  if(n==='undo_tournament_match'){const i=tmatches.findIndex(m=>m.id===a.match_id);if(i>=0)tmatches.splice(i,1);return true}
+  if(n==='finish_tournament'){T.finishedAt=now;entries.filter(e=>e.tid===T.id).forEach(e=>e.place=a.first.includes(e.pid)?1:a.second.includes(e.pid)?2:a.third.includes(e.pid)?3:null);return true}
+  throw new Error('Preview only, nothing is saved')}
+const tReload=()=>isDemo?(render(),Promise.resolve()):refresh();
 function errMsg(err){const m=String(err?.message||err);
   if(/log in first/i.test(m)){setMe(null,'');openAcct()}
   return m}
@@ -1223,8 +1234,8 @@ function loadDemo(){
   mk('demo-t2','Turkey Smash',3,-21,6,'done','');
   mk('demo-t3','Frosty Open',2,-9,10,'done','Two courts, rotating partners.');
   mk('demo-t4','Holiday Cup',2.5,-(2/24),8,'live','');
-  mk('demo-t5','New Year Bash',3,3,0,'up','Sign up before it starts!');
-  ['0','1','2','4','6'].forEach((i,j)=>entries.push({tid:'demo-t5',pid:ids[+i],joinedAt:now-(5-j)*H,place:null}));
+  mk('demo-t5','Mrs. Claus Classic',3,30,0,'up','Two days. Each day, everyone partners with everyone once. Preview: join, then start it with the password admin.');Object.assign(tours.at(-1),{manual:true,days:2,potCap:120});
+  [0,1,2,4,5,6,7].forEach((i,j)=>entries.push({tid:'demo-t5',pid:ids[i],joinedAt:now-(7-j)*H,place:null}));
   $('st').innerHTML='<b>Preview with made-up players and tournaments.</b> Nothing here is real or saved. <a href="./">Back to the real ladder</a>';
   render();
 }
