@@ -466,6 +466,7 @@ function compute(){
   const sorted=[...games].sort((x,y)=>(x.playedAt-y.playedAt)||(x.id<y.id?-1:1));
   const ev=sorted.map(g=>({t:g.playedAt,o:1,g}));
   for(const T of tours){const ents=entries.filter(e=>e.tid===T.id&&players.some(p=>p.id===e.pid)).sort((a,b)=>a.joinedAt-b.joinedAt);
+    if(T.capPer)T.potCap=T.capPer*ents.length;
     const d=tdata[T.id]={T,ents,pot:0,paid:{},prize:{},base:{},place:{},seed:null,mult:{},refund:0,sched:[],results:{},complete:false};
     for(const e of ents)ev.push({t:e.joinedAt,o:0,buy:e,d});
     const started=T.startsAt<=Date.now()||T.finishedAt;
@@ -797,7 +798,7 @@ function renderTourneys(){
   $('tourneys').innerHTML='<button class="back" data-tback>‹ Tournaments</button>'+[detail].map(d=>{const T=d.T,sg=stage(d),inIds=d.ents.map(e=>e.pid),msg=tmsg[T.id]||'';
     const status=sg===0?`<span class="chip">Open to join</span>`:sg===1?`<span class="chip">Playing now</span>`:d.cancelled?`<span class="chip new">Cancelled</span>`:`<span class="chip new">Finished</span>`;
     const head=`<div class="dh"><h3>${esc(T.name)}${status}</h3><span class="sub">${esc(sg===0?startF(T):whenF(T.startsAt))}</span></div>
-      ${d.cancelled?`<p class="note">Fewer than 4 players joined, so it was cancelled and everyone got their points back.</p>`:`<div class="tstats"><div><b>${T.pct}%</b><span>Buy-in</span></div><div><b>${d.ents.length}</b><span>Players</span></div><div><b>${Math.round(d.pot)}</b><span>Pot (max ${T.potCap})</span></div></div>`}
+      ${d.cancelled?`<p class="note">Fewer than 4 players joined, so it was cancelled and everyone got their points back.</p>`:`<div class="tstats"><div><b>${T.pct}%</b><span>Buy-in</span></div><div><b>${d.ents.length}</b><span>Players</span></div><div><b>${Math.round(d.pot)}</b><span>Pot (max ${T.potCap}${T.capPer?`, ${T.capPer} per player`:''})</span></div></div>`}
       ${d.over?`<p class="note">The pot is full. Everyone gets back the extra over ${T.potCap} when it starts.</p>`:d.refund>0&&!d.cancelled?`<p class="note">The pot hit its ${T.potCap}-point max, so everyone got ${Math.round(d.refund*100)}% of their buy-in back.</p>`:''}
       ${T.details?`<p class="note">${esc(T.details)}</p>`:''}`;
     if(d.cancelled)return `<div class="day">${head}</div>`;
@@ -1202,7 +1203,7 @@ async function refresh(){
     db.from('play_sessions').select('*').order('started_at',{ascending:false}).limit(50)]);
   sessions=(ss?.error||!ss?[]:ss.data).map(r=>({id:r.id,startedAt:Date.parse(r.started_at),endedAt:r.ended_at?Date.parse(r.ended_at):null,players:Array.isArray(r.player_ids)?r.player_ids:[],away:Array.isArray(r.away)?r.away:[]})).filter(x=>!isNaN(x.startedAt));
   if(p.error||g.error)throw p.error||g.error;
-  tours=(tt.error?[]:tt.data).map(r=>({id:r.id,name:String(r.name||'Tournament'),pct:Math.min(50,Math.max(0,+r.buy_in_pct||0)),potCap:r.pot_cap>0?+r.pot_cap:POT_CAP,schedule:Array.isArray(r.schedule)?r.schedule:null,startsAt:Date.parse(r.starts_at),details:String(r.details||''),manual:!!r.manual_start,days:Math.min(5,Math.max(1,+r.days||1)),finishedAt:r.finished_at?Date.parse(r.finished_at):null})).filter(T=>!isNaN(T.startsAt));
+  tours=(tt.error?[]:tt.data).map(r=>({id:r.id,name:String(r.name||'Tournament'),pct:Math.min(50,Math.max(0,+r.buy_in_pct||0)),potCap:r.pot_cap>0?+r.pot_cap:POT_CAP,capPer:r.cap_per_player>0?+r.cap_per_player:0,schedule:Array.isArray(r.schedule)?r.schedule:null,startsAt:Date.parse(r.starts_at),details:String(r.details||''),manual:!!r.manual_start,days:Math.min(5,Math.max(1,+r.days||1)),finishedAt:r.finished_at?Date.parse(r.finished_at):null})).filter(T=>!isNaN(T.startsAt));
   tmatches=(tm?.error||!tm?[]:tm.data).map(r=>({id:r.id,tid:r.tournament_id,no:+r.match_no,winners:r.winners||[],losers:r.losers||[],at:Date.parse(r.created_at)})).filter(m=>!isNaN(m.at));
   entries=(te.error?[]:te.data).map(r=>({tid:r.tournament_id,pid:r.player_id,joinedAt:Date.parse(r.joined_at),place:r.place==null?null:+r.place})).filter(e=>!isNaN(e.joinedAt));
   players=p.data.map(r=>({id:r.id,name:String(r.name||'Player'),avatar:typeof r.avatar_url==='string'&&r.avatar_url.startsWith(SUPABASE_URL+'/storage/')?r.avatar_url:''}));
@@ -1234,7 +1235,7 @@ function loadDemo(){
   mk('demo-t2','Turkey Smash',3,-21,6,'done','');
   mk('demo-t3','Frosty Open',2,-9,10,'done','Two courts, rotating partners.');
   mk('demo-t4','Holiday Cup',2.5,-(2/24),8,'live','');
-  mk('demo-t5','Mrs. Claus Classic',3,30,0,'up','Two days. Each day, everyone partners with everyone once. Preview: join, then start it with the password admin.');Object.assign(tours.at(-1),{manual:true,days:2,potCap:120});
+  mk('demo-t5','Mrs. Claus Classic',3,30,0,'up','Two days. Each day, everyone partners with everyone once. Preview: join, then start it with the password admin.');Object.assign(tours.at(-1),{manual:true,days:2,capPer:20});
   [0,1,2,4,5,6,7].forEach((i,j)=>entries.push({tid:'demo-t5',pid:ids[i],joinedAt:now-(7-j)*H,place:null}));
   $('st').innerHTML='<b>Preview with made-up players and tournaments.</b> Nothing here is real or saved. <a href="./">Back to the real ladder</a>';
   render();
