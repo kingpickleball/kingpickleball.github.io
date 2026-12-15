@@ -445,18 +445,20 @@ function oneDay(tid,ids){
   return schedMemo[mk]=best;
 }
 function oneSchedule(seed,ids){
-  const n=ids.length,courts=Math.floor(n/4),R=Math.ceil(n*(n-1)/2/(2*courts)),rand=rng(seed+'|'+ids.join(','));
+  const n=ids.length,courts=1,R=Math.ceil(n*(n-1)/2/(2*courts)),rand=rng(seed+'|'+ids.join(','));
   const played={},pc={},oc={},k=(a,b)=>a<b?a+b:b+a,inc=(o,a,b)=>o[k(a,b)]=(o[k(a,b)]||0)+1,get=(o,a,b)=>o[k(a,b)]||0;
-  ids.forEach(i=>played[i]=0);const out=[];
+  const streak={};ids.forEach(i=>{played[i]=0;streak[i]=0});const out=[];
   const split=(a,b,c,d)=>{const opts=[[[a,b],[c,d]],[[a,c],[b,d]],[[a,d],[b,c]]];let best=null,bc=1e9;
     for(const [t1,t2] of opts){const cst=get(pc,...t1)**2*10+get(pc,...t2)**2*10+t1.reduce((x,p)=>x+t2.reduce((y,q)=>y+get(oc,p,q)**2*2,0),0);if(cst<bc){bc=cst;best=[t1,t2]}}return [best,bc]};
   for(let r=0;r<R;r++){
     const tb={};ids.forEach(i=>tb[i]=rand());
     let best=null,bc=1e9;
-    for(let t=0;t<400;t++){const pm=[...ids].sort((a,b)=>played[a]-played[b]||tb[a]+rand()*0.5-tb[b]-rand()*0.5).slice(0,courts*4);for(let i=pm.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[pm[i],pm[j]]=[pm[j],pm[i]]}
-      let tot=0,ms=[];for(let c=0;c<courts;c++){const [m,cst]=split(...pm.slice(c*4,c*4+4));tot+=cst;ms.push(m)}
+    const mn=Math.min(...ids.map(i=>played[i])),ord=[...ids].sort((a,b)=>played[a]-played[b]||tb[a]-tb[b]),pool=ids.filter(i=>played[i]<=mn+1),need=courts*4;
+    for(let t=0;t<400;t++){const pick=pool.length>=need?[...pool].sort(()=>rand()-.5).slice(0,need):ord.slice(0,need),pm=[...pick];for(let i=pm.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[pm[i],pm[j]]=[pm[j],pm[i]]}
+      let tot=pm.reduce((x,p)=>x+(played[p]-mn)*6+streak[p]**2*2,0),ms=[];for(let c=0;c<courts;c++){const [m,cst]=split(...pm.slice(c*4,c*4+4));tot+=cst;ms.push(m)}
       if(tot<bc){bc=tot;best=ms}if(bc===0)break}
     for(const [t1,t2] of best){out.push([r+1,...t1,...t2]);inc(pc,...t1);inc(pc,...t2);for(const p of t1)for(const q of t2)inc(oc,p,q);[...t1,...t2].forEach(p=>played[p]++)}
+    const on=new Set(best.flat(2));ids.forEach(i=>streak[i]=on.has(i)?streak[i]+1:0)
   }
   return out;
 }
