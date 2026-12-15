@@ -430,6 +430,7 @@ function makeSchedule(tid,ids,days=1){
   return out;
 }
 function dayOfRound(T,ids,r){if(!(T.days>1))return 0;const n=Math.max(...oneDay(T.id,ids).map(m=>m[0]));return Math.min(T.days,Math.ceil(r/n))}
+function dayLimit(T,ids,k){if(!(T.days>1)||k>=T.days)return null;return oneDay(T.id,ids).length*k}
 function oneDay(tid,ids){
   ids=[...ids].sort();if(ids.length<4)return [];const mk=tid+'|'+ids.join(',');if(schedMemo[mk])return schedMemo[mk];let best=null,bs=null;
   for(let a=0;a<12;a++){const s=oneSchedule(tid+'|'+a,ids),pc={},g={};
@@ -882,7 +883,8 @@ function schedHtml(d,sg){const T=d.T,nm=id=>esc(name(id)),team=t=>t.map(nm).join
     if(r)return `<div class="split"><div class="sub">Match ${no}</div><div class="vs"><span${r.winners.join()===t1.join()?' class="up"':''}>${team(t1)}${r.winners.join()===t1.join()?' ✓':''}</span><span>vs</span><span${r.winners.join()===t2.join()?' class="up"':''}>${team(t2)}${r.winners.join()===t2.join()?' ✓':''}</span></div>
       ${tarm===key+'|undo'?`<form class="tu pw" data-t="${esc(T.id)}" data-no="${no}"><label>Admin password to undo this result</label><div class="add"><input name="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="Password"><button class="go" type="submit">Undo</button><button class="sec" type="button" data-tcancel>Cancel</button></div><div class="status">${esc(tmsg[key]||'')}</div></form>`
       :`<button class="lnk" data-tundo="${esc(key)}">Undo (admin)</button>`}</div>`;
-    if(sg!==1)return `<div class="split"><div class="sub">Match ${no} · not played</div><div class="vs"><span>${team(t1)}</span><span>vs</span><span>${team(t2)}</span></div></div>`;
+    const lk=sg===1&&T.days>1&&dayOfRound(T,ids,m[0])>(T.openDay||1);
+    if(sg!==1||lk)return `<div class="split"><div class="sub">Match ${no} · ${lk?'Day '+dayOfRound(T,ids,m[0])+', not started yet':'not played'}</div><div class="vs"><span>${team(t1)}</span><span>vs</span><span>${team(t2)}</span></div></div>`;
     const arm=tarm&&tarm.startsWith(key+'|w')?tarm.slice(-1):null;
     return `<div class="split best"><div class="sub">Match ${no}</div><div class="vs"><span>${team(t1)}</span><span>vs</span><span>${team(t2)}</span></div>
       <div class="acts"><button data-twin="${esc(key)}|1"${arm==='1'?' style="border-color:var(--up);color:var(--up)"':''}>${arm==='1'?'Tap again to confirm':team(t1)+' won'}</button><button data-twin="${esc(key)}|2"${arm==='2'?' style="border-color:var(--up);color:var(--up)"':''}>${arm==='2'?'Tap again to confirm':team(t2)+' won'}</button></div>
@@ -892,8 +894,13 @@ function schedHtml(d,sg){const T=d.T,nm=id=>esc(name(id)),team=t=>t.map(nm).join
     return `${dy&&dayOfRound(T,ids,r-1)!==dy?`<div class="tbanner">Day ${dy}</div>`:''}<h3>Round ${r}</h3>${ms.map(card).join('')}${out.length?`<p class="note">Sitting out: ${out.map(nm).join(', ')}</p>`:''}`};
   const rs=Object.keys(rounds).map(Number),cur=rs.find(r=>rounds[r].some(([no])=>!d.results[no]));
   if(sg===1&&cur!=null){const later=rs.filter(r=>r!==cur);
-    const dy=dayOfRound(T,ids,cur),prevDone=dy>1&&dayOfRound(T,ids,cur-1)===dy-1&&!rounds[cur].some(([no])=>d.results[no]);
-    return `${prevDone?`<p class="note"><b>Day ${dy-1} is done!</b> That's it for today. Day ${dy} starts here next time.</p>`:''}<h3>Up next${dy?` · Day ${dy}`:''}</h3><p class="note">Play these, then tap who won. No score needed.</p>${rnd(cur)}<details data-k="${esc(T.id)}"${openDet.has(T.id)?' open':''}><summary>Full schedule (${rs.length} rounds)</summary>${later.map(rnd).join('')}</details>`}
+    const dy=dayOfRound(T,ids,cur);
+    if(dy>(T.openDay||1)){const k=T.id+'|day';
+      return `<div class="hcard"><h3>Day ${dy-1} is done! 🎉</h3><p class="note" style="margin:0">That's it for today. Day ${dy} opens when Kingston starts it.</p>
+        ${tarm===k?`<form class="tday pw" data-t="${esc(T.id)}" data-day="${dy}"><label>Admin password to start Day ${dy}</label><div class="add"><input name="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="Password"><button class="go" type="submit">Start Day ${dy}</button><button class="sec" type="button" data-tcancel>Cancel</button></div><div class="status">${esc(tmsg[k]||'')}</div></form>`
+        :`<button class="lnk" data-tday="${esc(T.id)}" style="margin-top:8px">Start Day ${dy} (admin)</button>`}</div>
+        <details data-k="${esc(T.id)}"${openDet.has(T.id)?' open':''}><summary>Full schedule (${rs.length} rounds)</summary>${rs.map(rnd).join('')}</details>`}
+    return `<h3>Up next${dy?` · Day ${dy}`:''}</h3><p class="note">Play these, then tap who won. No score needed.</p>${rnd(cur)}<details data-k="${esc(T.id)}"${openDet.has(T.id)?' open':''}><summary>Full schedule (${rs.length} rounds)</summary>${later.map(rnd).join('')}</details>`}
   return `<details data-k="${esc(T.id)}"${openDet.has(T.id)?' open':''}><summary>All matches (${d.sched.length})</summary>${rs.map(rnd).join('')}</details>`;
 }
 function saveSchedules(){if(!db)return;for(const d of Object.values(calc.tdata))if(d.sched.length&&!d.stored&&!d.done&&!schedSaving[d.T.id]){schedSaving[d.T.id]=1;
@@ -909,6 +916,7 @@ $('tourneys').addEventListener('click',async e=>{
   if(e.target.closest('[data-tback]')){go('tourneys');return}
   const r=e.target.closest('[data-tres]');if(r){tres=r.dataset.tres;tmsg[tres]='';renderTourneys();return}
   if(e.target.closest('[data-tcancel]')){tarm=null;renderTourneys();return}
+  const dbt=e.target.closest('[data-tday]');if(dbt){tarm=dbt.dataset.tday+'|day';tmsg[tarm]='';renderTourneys();document.querySelector('form.tday input')?.focus();return}
   const sb=e.target.closest('[data-tstart]');if(sb){tarm=sb.dataset.tstart+'|start';tmsg[tarm]='';renderTourneys();document.querySelector('form.ts input')?.focus();return}
   const u=e.target.closest('[data-tundo]');if(u){tarm=u.dataset.tundo+'|undo';renderTourneys();document.querySelector('form.tu input')?.focus();return}
   const w=e.target.closest('[data-twin]');if(w&&(db||isDemo)){const [tid,no,side]=w.dataset.twin.split('|'),key=tid+'|'+no;
@@ -936,8 +944,14 @@ $('tourneys').addEventListener('submit',async e=>{
     try{if(accounts)await rpc('join_tournament',{tok,t_id:tid});else{const {error}=await db.from('tournament_entries').insert({tournament_id:tid,player_id:pid});if(error)throw error}tmsg[tid]=`${name(pid)} is in! ${Math.max(1,Math.round(rOf(pid)*d.T.pct/100))} points went into the pot.`;await tReload()}
     catch(err){tmsg[tid]=err?.code==='23505'?'Already joined.':err?.code==='42501'?'Joining is closed for this tournament.':'Could not join ('+errMsg(err)+').';renderTourneys()}
     return}
+  if(f.classList.contains('tday')){const pin=f.elements.pin.value,key=tid+'|day',k=+f.dataset.day;if(!pin)return;st.textContent='Starting…';
+    try{const data=await rpc('start_next_day',{t_id:tid,pin,lim:dayLimit(d.T,d.ents.map(x=>x.pid),k)});
+      if(data!==true){tmsg[key]='Wrong password. Too many wrong tries locks it for 15 minutes.';renderTourneys();return}
+      tarm=null;tmsg[key]='';await tReload()}
+    catch(err){tmsg[key]='Could not start the day ('+(err?.message||err)+').';renderTourneys()}
+    return}
   if(f.classList.contains('ts')){const pin=f.elements.pin.value,key=tid+'|start';if(!pin)return;st.textContent='Starting…';
-    try{const data=await rpc('start_tournament',{t_id:tid,pin});
+    try{const data=await rpc('start_tournament',{t_id:tid,pin,lim:dayLimit(d.T,d.ents.map(x=>x.pid),1)});
       if(data!==true){tmsg[key]='Wrong password, or it already started. Too many wrong tries locks it for 15 minutes.';renderTourneys();return}
       tarm=null;tmsg[key]='';await tReload()}
     catch(err){tmsg[key]='Could not start ('+(err?.message||err)+').';renderTourneys()}
@@ -1069,14 +1083,15 @@ function demoRpc(n,a){
   if(n==='log_out'||n==='change_pin')return true;
   if(n==='rename_me'){const p=players.find(x=>x.id===me);if(p)p.name=a.new_name.trim();return true}
   if(n==='reset_pin'){if(a.pin!=='admin')return false;claimed.delete(a.pid);return true}
-  if(/tournament|record_match/.test(n))return demoTour(n,a);
+  if(/tournament|record_match|next_day/.test(n))return demoTour(n,a);
   throw new Error('Preview only, nothing is saved')}
 function demoTour(n,a){const T=tours.find(t=>t.id===a.t_id),now=Date.now();
   if(n==='join_tournament'){if(!T||T.finishedAt||T.startsAt<=now)throw new Error('Joining is closed for this tournament');if(!entries.some(e=>e.tid===T.id&&e.pid===me))entries.push({tid:T.id,pid:me,joinedAt:now,place:null});return true}
   if(n==='leave_tournament'){const i=entries.findIndex(e=>e.tid===a.t_id&&e.pid===me);if(i<0||!T||T.startsAt<=now)throw new Error('You can only leave before it starts');entries.splice(i,1);return true}
-  if(n==='record_match'){if(tmatches.some(m=>m.tid===a.t_id&&m.no===a.match_no))throw Object.assign(new Error('dup'),{code:'23505'});tmatches.push({id:'dm'+now,tid:a.t_id,no:a.match_no,winners:a.winners,losers:a.losers,at:now});return true}
+  if(n==='record_match'){const sm=calc.tdata[a.t_id];if(T&&T.days>1&&sm&&dayOfRound(T,sm.ents.map(e=>e.pid),sm.sched[a.match_no-1][0])>(T.openDay||1))throw new Error('That day has not started yet');if(tmatches.some(m=>m.tid===a.t_id&&m.no===a.match_no))throw Object.assign(new Error('dup'),{code:'23505'});tmatches.push({id:'dm'+now,tid:a.t_id,no:a.match_no,winners:a.winners,losers:a.losers,at:now});return true}
   if(a.pin!=='admin')return false;
-  if(n==='start_tournament'){if(!T||!T.manual||T.startsAt<=now)return false;T.startsAt=now;T.manual=false;return true}
+  if(n==='start_tournament'){if(!T||!T.manual||T.startsAt<=now)return false;T.startsAt=now;T.manual=false;T.openDay=1;return true}
+  if(n==='start_next_day'){if(!T||T.startsAt>now||T.finishedAt)return false;T.openDay=(T.openDay||1)+1;return true}
   if(n==='undo_tournament_match'){const i=tmatches.findIndex(m=>m.id===a.match_id);if(i>=0)tmatches.splice(i,1);return true}
   if(n==='finish_tournament'){T.finishedAt=now;entries.filter(e=>e.tid===T.id).forEach(e=>e.place=a.first.includes(e.pid)?1:a.second.includes(e.pid)?2:a.third.includes(e.pid)?3:null);return true}
   throw new Error('Preview only, nothing is saved')}
@@ -1203,7 +1218,7 @@ async function refresh(){
     db.from('play_sessions').select('*').order('started_at',{ascending:false}).limit(50)]);
   sessions=(ss?.error||!ss?[]:ss.data).map(r=>({id:r.id,startedAt:Date.parse(r.started_at),endedAt:r.ended_at?Date.parse(r.ended_at):null,players:Array.isArray(r.player_ids)?r.player_ids:[],away:Array.isArray(r.away)?r.away:[]})).filter(x=>!isNaN(x.startedAt));
   if(p.error||g.error)throw p.error||g.error;
-  tours=(tt.error?[]:tt.data).map(r=>({id:r.id,name:String(r.name||'Tournament'),pct:Math.min(50,Math.max(0,+r.buy_in_pct||0)),potCap:r.pot_cap>0?+r.pot_cap:POT_CAP,capPer:r.cap_per_player>0?+r.cap_per_player:0,schedule:Array.isArray(r.schedule)?r.schedule:null,startsAt:Date.parse(r.starts_at),details:String(r.details||''),manual:!!r.manual_start,days:Math.min(5,Math.max(1,+r.days||1)),finishedAt:r.finished_at?Date.parse(r.finished_at):null})).filter(T=>!isNaN(T.startsAt));
+  tours=(tt.error?[]:tt.data).map(r=>({id:r.id,name:String(r.name||'Tournament'),pct:Math.min(50,Math.max(0,+r.buy_in_pct||0)),potCap:r.pot_cap>0?+r.pot_cap:POT_CAP,capPer:r.cap_per_player>0?+r.cap_per_player:0,schedule:Array.isArray(r.schedule)?r.schedule:null,startsAt:Date.parse(r.starts_at),details:String(r.details||''),manual:!!r.manual_start,openDay:Math.max(1,+r.open_day||1),days:Math.min(5,Math.max(1,+r.days||1)),finishedAt:r.finished_at?Date.parse(r.finished_at):null})).filter(T=>!isNaN(T.startsAt));
   tmatches=(tm?.error||!tm?[]:tm.data).map(r=>({id:r.id,tid:r.tournament_id,no:+r.match_no,winners:r.winners||[],losers:r.losers||[],at:Date.parse(r.created_at)})).filter(m=>!isNaN(m.at));
   entries=(te.error?[]:te.data).map(r=>({tid:r.tournament_id,pid:r.player_id,joinedAt:Date.parse(r.joined_at),place:r.place==null?null:+r.place})).filter(e=>!isNaN(e.joinedAt));
   players=p.data.map(r=>({id:r.id,name:String(r.name||'Player'),avatar:typeof r.avatar_url==='string'&&r.avatar_url.startsWith(SUPABASE_URL+'/storage/')?r.avatar_url:''}));
