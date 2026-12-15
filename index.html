@@ -309,6 +309,7 @@ details li{margin-bottom:6px}
       <li>Losing as the favorite costs more. If you were expected to win and lose, you drop more than 16. Losing as the underdog costs only a little.</li>
       <li>Partners share equally. Both players on a team gain or lose the same points, based on how the two teams compare.</li>
       <li>Win streaks pay more. Each win in a row adds 10% to your next win's points, up to +50%. One loss resets the streak.</li>
+      <li>New players start at 1000, but beating a team with someone who has played fewer than 5 games pays only half. Losing to them costs the usual amount. (Started Dec 14, 2026.)</li>
       <li>These steeper odds started on Dec 14, 2026. Games before then keep the old, gentler odds, so nobody's past points changed.</li>
     </ul></details>
   </section>
@@ -339,6 +340,8 @@ const START=1000,K=32,STREAK_STEP=0.1,STREAK_CAP=5;
 // Odds scale: smaller = steeper (favorites win less, underdogs win more). Games before NEW_RULES keep the old 400 so past points don't change.
 const OLD_SCALE=400,NEW_SCALE=200,NEW_RULES=Date.parse('2026-12-14T23:17:00Z');
 const scaleAt=t=>t!=null&&t<NEW_RULES?OLD_SCALE:NEW_SCALE;
+// New players: until someone has played NEWBIE_GAMES rated games, beating a team with them pays only NEWBIE_MULT of the points (they still start at 1000). From NEWBIE_RULES on only, so past points don't change.
+const NEWBIE_GAMES=5,NEWBIE_MULT=0.5,NEWBIE_RULES=Date.parse('2026-12-15T03:10:00Z');
 const odds=(a,b,t)=>1/(1+10**((b-a)/scaleAt(t)));
 let me=null,tok=(()=>{try{return localStorage.getItem('pb_tok')||''}catch{return ''}})(),accounts=false,claimed=new Set(),acctView=null,acctMsg='',acctSeen=false,isDemo=false,pform=null,pmsg='';
 let sswap={k:null,m:{}},swapPick=null,sessions=[],sui=null,spick=[],smsg='',sEndArm=false,showAll=false;
@@ -358,8 +361,10 @@ function apply(st,w,l,t){
   const tw=(a.r+b.r)/2,tl=(c.r+d.r)/2,ew=odds(tw,tl,t);
   const gain=K*(1-ew),loss=K*(1-ew);
   const dl={},bd={};
+  const newbies=(t==null||t>=NEWBIE_RULES)?l.filter(id=>g(id).w+g(id).l<NEWBIE_GAMES):[];
+  const nm=newbies.length?NEWBIE_MULT:1;
   w.forEach((id,i)=>{const me=g(id),sn=Math.min(me.s,STREAK_CAP),mult=1+STREAK_STEP*sn;
-    dl[id]=gain*mult;bd[id]={win:true,base:gain,streak:gain*(mult-1),sn,streakRun:me.s+1,mateId:w[1-i]}});
+    dl[id]=gain*mult*nm;bd[id]={win:true,base:gain,streak:gain*(mult-1),sn,streakRun:me.s+1,mateId:w[1-i],newbies,newCut:-gain*mult*(1-nm)}});
   l.forEach((id,i)=>{const me=g(id);
     dl[id]=-loss;bd[id]={win:false,base:-loss,streak:0,sn:0,lost:me.s,mateId:l[1-i]}});
   dl._={bd,tw,tl,ew,w,l};
@@ -376,6 +381,7 @@ function why(dl,id){
   else if(b.win)L.push([b.base,ew>=0.5?`Base: your team (${mine}) was favored to beat ${them}, so the win pays less than the ${K/2} for an even match.`:`Base: your team (${mine}) was the underdog against ${them}, so the upset pays more than the ${K/2} for an even match.`]);
   else L.push([b.base,ew>=0.5?`Base: your team (${mine}) was the underdog against ${them}, so the loss costs less than the ${K/2} for an even match.`:`Base: your team (${mine}) was favored over ${them}, so the loss costs more than the ${K/2} for an even match.`]);
   if(b.win&&b.sn>0)L.push([b.streak,`Streak: this is ${b.streakRun} wins in a row, so you get +${b.sn*10}% on this win.`]);
+  if(b.win&&b.newbies?.length)L.push([b.newCut,`New player: ${b.newbies.map(x=>esc(name(x))).join(' & ')} had played fewer than ${NEWBIE_GAMES} games, so this win pays half.`]);
   if(!b.win&&b.lost>=2)L.push([0,`Streak: your ${b.lost}-game win streak ends here.`]);
   return `<div class="why"><b>${esc(name(id))} <span class="num ${dl[id]>=0?'up':'down'}">${fmt(dl[id])}</span></b><ul>`+
     L.map(([v,t])=>`<li><span class="num ${v>0?'up':v<0?'down':''}">${v?fmt(v):'·'}</span>${t}</li>`).join('')+'</ul></div>';
