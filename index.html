@@ -198,7 +198,7 @@ table.rec th{font-size:13px;color:var(--mute);font-weight:600;border-top:0}table
 .rkmv{display:block;font:700 12px Barlow,sans-serif;margin-top:2px}.lead .rkmv{color:inherit}
 .rk{line-height:1.1}
 .bdg{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.bdg span{font-size:11px;font-weight:600;padding:1px 7px;border-radius:99px;border:1.5px solid var(--court2);color:var(--court2)}.bdg .more{border-color:var(--line);color:var(--mute)}
-.row.inact{opacity:.5}.inh{margin-top:20px}.inh .sub{font-family:Barlow,sans-serif;font-weight:400}
+.row.inact{opacity:.5}.row.unr .rt{opacity:.6}.inh{margin-top:20px}.inh .sub{font-family:Barlow,sans-serif;font-weight:400}
 .blist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .badge{border:2px solid var(--ball);border-radius:12px;padding:8px 10px;background:color-mix(in srgb,var(--ball) 12%,transparent)}
 .badge b{display:block;font:700 18px "Barlow Condensed",sans-serif}.badge span{display:block;font-size:13px}.badge i{display:block;font-size:12px;color:var(--mute);font-style:normal;margin-top:2px}
@@ -310,6 +310,7 @@ details li{margin-bottom:6px}
       <li>Partners share equally. Both players on a team gain or lose the same points, based on how the two teams compare.</li>
       <li>Win streaks pay more. Each win in a row adds 10% to your next win's points, up to +50%. One loss resets the streak.</li>
       <li>New players start at 1000, but beating a team with someone who has played fewer than 5 games pays only half. Losing to them costs the usual amount. (Started Dec 14, 2026.)</li>
+      <li>You get a rank after 5 games. Until then you're listed under New players, below everyone who's ranked, whatever your rating.</li>
       <li>These steeper odds started on Dec 14, 2026. Games before then keep the old, gentler odds, so nobody's past points changed.</li>
     </ul></details>
   </section>
@@ -534,7 +535,7 @@ function compute(){
       if(t.games===25)earn(id,'g25',dk);if(t.games===50)earn(id,'g50',dk);if(t.games===100)earn(id,'g100',dk);
       if(st[id].r>=1100)earn(id,'club',dk);for(const c of [1200,1300,1400,1500])if(st[id].r>=c)earn(id,'c'+c,dk);
     });
-    let top=null;for(const [k,v] of Object.entries(st))if(!top||v.r>st[top].r)top=k;if(top&&st[top].w+st[top].l>0)earn(top,'top',dk);
+    let top=null;for(const [k,v] of Object.entries(st))if(v.w+v.l>=NEWBIE_GAMES&&(!top||v.r>st[top].r))top=k;if(top)earn(top,'top',dk);
     for(const [mine,theirs,win] of [[gm.winners,gm.losers,true],[gm.losers,gm.winners,false]])mine.forEach((id,i)=>{
       (hist[id]||(hist[id]=[])).push({t:gm.playedAt,r:st[id].r,d:dl[id],g:gm});
       add(part,id,mine[1-i],win);theirs.forEach(o=>add(opp,id,o,win));
@@ -554,18 +555,20 @@ function render(){
   calc=compute();
   const c=calc,st=c.st,ld=c.lastDay&&c.days[c.lastDay];
   const all=players.map(p=>({...p,...(st[p.id]||{r:START,w:0,l:0,s:0})}));
-  const act=all.filter(p=>!c.inactive(p.id)).sort((a,b)=>((b.w+b.l>0)-(a.w+a.l>0))||(b.r-a.r)||a.name.localeCompare(b.name));
+  const act=all.filter(p=>!c.inactive(p.id)).sort((a,b)=>((b.w+b.l>=NEWBIE_GAMES)-(a.w+a.l>=NEWBIE_GAMES))||((b.w+b.l>0)-(a.w+a.l>0))||(b.r-a.r)||a.name.localeCompare(b.name));
+  // Ranked = active with at least NEWBIE_GAMES rated games; newer players are listed below, unranked.
+  const rkd=act.filter(p=>p.w+p.l>=NEWBIE_GAMES),nw=act.filter(p=>p.w+p.l<NEWBIE_GAMES);
   const ina=all.filter(p=>c.inactive(p.id)).sort((a,b)=>b.r-a.r);
-  const prevRank={};if(ld){act.filter(p=>p.id in ld.snap).sort((a,b)=>ld.snap[b.id]-ld.snap[a.id]).forEach((p,i)=>prevRank[p.id]=i+1)}
-  const row=(p,i,inact)=>{
-    const gp=p.w+p.l,chip=!gp?'<span class="chip new">New</span>':p.s>=2?`<span class="chip">${p.s} win streak</span>`:'';
+  const prevRank={};if(ld){rkd.filter(p=>p.id in ld.snap).sort((a,b)=>ld.snap[b.id]-ld.snap[a.id]).forEach((p,i)=>prevRank[p.id]=i+1)}
+  const row=(p,i,inact,unr)=>{
+    const gp=p.w+p.l,chip=unr&&gp?`<span class="chip new">${NEWBIE_GAMES-gp} to go</span>`:!gp?'<span class="chip new">New</span>':p.s>=2?`<span class="chip">${p.s} win streak</span>`:'';
     const pl=ld&&ld.pl[p.id],rk=i+1,pr=prevRank[p.id];
-    const rmove=!inact&&gp&&pr&&pr!==rk?`<span class="rkmv ${pr>rk?'up':'down'}">${pr>rk?'↑':'↓'}${Math.abs(pr-rk)}</span>`:'';
-    return `<div class="row${!inact&&i===0&&gp?' lead':''}${inact?' inact':''}" data-id="${esc(p.id)}" role="button" tabindex="0" aria-label="Open ${esc(p.name)}'s profile"><div class="rk">${inact||!gp?'–':rk}${rmove}</div>
+    const rmove=!inact&&!unr&&gp&&pr&&pr!==rk?`<span class="rkmv ${pr>rk?'up':'down'}">${pr>rk?'↑':'↓'}${Math.abs(pr-rk)}</span>`:'';
+    return `<div class="row${!inact&&!unr&&i===0&&gp?' lead':''}${inact?' inact':''}${unr?' unr':''}" data-id="${esc(p.id)}" role="button" tabindex="0" aria-label="Open ${esc(p.name)}'s profile"><div class="rk">${inact||unr||!gp?'–':rk}${rmove}</div>
       <div class="who2">${av(p.id)}<div><div class="nm">${esc(p.name)}${chip}</div><div class="sub">${p.w}W ${p.l}L${inact?` · last played ${esc(dayLabel(c.trk[p.id].lastDay,{month:'short',day:'numeric'}))}`:''}</div></div></div>
       <div class="rtw"><div class="rt num">${Math.round(p.r)}</div>${pl&&!inact?arrow(pl.d):''}</div></div>`};
   $('mvnote').textContent=ld?`Arrows show changes from ${c.lastDay===c.today?'today':dayLabel(c.lastDay)}'s games.`:'';
-  $('rows').innerHTML=all.length?act.map((p,i)=>row(p,i,false)).join('')+(ina.length?`<h3 class="inh">Inactive <span class="sub">no games in over 10 days</span></h3>`+ina.map((p,i)=>row(p,i,true)).join(''):'')
+  $('rows').innerHTML=all.length?rkd.map((p,i)=>row(p,i,false)).join('')+(nw.length?`<h3 class="inh">New players <span class="sub">ranked after ${NEWBIE_GAMES} games</span></h3>`+nw.map((p,i)=>row(p,i,false,true)).join(''):'')+(ina.length?`<h3 class="inh">Inactive <span class="sub">no games in over 10 days</span></h3>`+ina.map((p,i)=>row(p,i,true)).join(''):'')
     :'<p class="note">No players yet. Join on the Log game tab.</p>';
   renderSess();renderPick();renderGames();renderTeams();renderDaily();renderTourneys();renderHome(act);renderMe();if(cur.startsWith('p-'))renderProfile(cur.slice(2));
 }
@@ -709,7 +712,7 @@ function renderProfile(id){
   const c=calc,p=players.find(x=>x.id===id);
   if(!p){$('prof').innerHTML='<p class="note">That player isn’t on the ladder.</p>';return}
   const s=c.st[id]||{r:START,w:0,l:0,s:0,best:0},gp=s.w+s.l,h=c.hist[id]||[];
-  const ranked=players.map(x=>({id:x.id,...(c.st[x.id]||{r:START,w:0,l:0})})).filter(x=>x.w+x.l>0&&!c.inactive(x.id)).sort((a,b)=>b.r-a.r);
+  const ranked=players.map(x=>({id:x.id,...(c.st[x.id]||{r:START,w:0,l:0})})).filter(x=>x.w+x.l>=NEWBIE_GAMES&&!c.inactive(x.id)).sort((a,b)=>b.r-a.r);
   const rank=ranked.findIndex(x=>x.id===id)+1;
   const hg=h.filter(x=>x.g);let ls=0;for(let i=hg.length-1;i>=0&&hg[i].d<0;i--)ls++;
   let low=START,high=START;h.forEach(x=>{low=Math.min(low,x.r);high=Math.max(high,x.r)});
@@ -722,7 +725,7 @@ function renderProfile(id){
   const easy=[...oPool].sort((a,b)=>b.p-a.p||b.n-a.n)[0],tough=oPool.length>1?[...oPool].sort((a,b)=>a.p-b.p||b.n-a.n)[0]:null;
   const tag=(t,x)=>x?`<div class="tag"><b>${t}</b>${esc(name(x.id))} · ${rec(x)}</div>`:'';
   const table=(rows,head)=>rows.length?`<table class="rec"><thead><tr><th>${head}</th><th class="n">W–L</th><th class="n">Win %</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${esc(name(x.id))}</td><td class="n">${rec(x)}</td><td class="n">${pctf(x.p)}</td></tr>`).join('')}</tbody></table>`:'<p class="note">No games yet.</p>';
-  $('prof').innerHTML=`<div class="ph"><div class="who2">${av(id,'lg')}<div><h2>${esc(p.name)}</h2><div class="sub">${!gp?'No games yet':c.inactive(id)?'Inactive · no games in over 10 days':`Rank #${rank} of ${ranked.length}`}</div>
+  $('prof').innerHTML=`<div class="ph"><div class="who2">${av(id,'lg')}<div><h2>${esc(p.name)}</h2><div class="sub">${!gp?'No games yet':c.inactive(id)?'Inactive · no games in over 10 days':gp<NEWBIE_GAMES?`New player · ranked after ${NEWBIE_GAMES-gp} more game${NEWBIE_GAMES-gp===1?'':'s'}`:`Rank #${rank} of ${ranked.length}`}</div>
       ${!accounts||id===me?`<label class="photo">${p.avatar?'Change photo':'Add photo'}<input type="file" accept="image/*" data-photo="${esc(id)}" hidden></label>`:''}<div class="status" id="phst"></div>${acctTools(id)}</div></div><div class="big num">${Math.round(s.r)}</div></div>
     <div class="stats">${stat(rec(s),'Wins–losses')}${stat(gp?pctf(s.w/gp):'–','Win rate')}${stat(s.s>0?s.s+' W':ls>0?ls+' L':'–','Current streak')}${stat(s.best||0,'Best win streak')}${stat(c.trk[id]?.days.size||0,'Days played')}${stat(Math.round(high),'Highest rating')}${stat(Math.round(low),'Lowest rating')}${(()=>{const fin=Object.values(c.tdata).filter(d=>d.done&&!d.cancelled&&d.ents.some(e=>e.pid===id));if(!fin.length)return '';return stat(fin.filter(d=>d.place[id]===1).length,'Tournament wins')+stat(fin.filter(d=>d.place[id]).length,'Tournament top 3')})()}</div>
     <h3>Rating over time</h3>${h.length?`<div class="chart" id="pchart"></div><div class="axis"><span>First game</span><span>Latest</span></div>`:'<p class="note">The chart appears after the first game.</p>'}
@@ -849,7 +852,7 @@ function renderTourneys(){
   saveSchedules();
 }
 function renderHome(act){
-  const c=calc,ranked=act.filter(p=>p.w+p.l>0),now=Date.now(),H=[];
+  const c=calc,ranked=act.filter(p=>p.w+p.l>=NEWBIE_GAMES),now=Date.now(),H=[];
   const nAct=act.length;
   H.push(`<div class="hstats"><div><b>${nAct}</b><span>Players</span></div><div><b>${c.sorted.length}</b><span>Games</span></div><div><b>${c.dayOrder.length}</b><span>Days played</span></div></div>`);
   if(ranked.length){const top=ranked.slice(0,3),ord=top.length===3?[top[1],top[0],top[2]]:top.length===2?[top[1],top[0]]:[top[0]];
@@ -1082,7 +1085,7 @@ function demoSess(n,a){
   if(n==='end_session'){S.endedAt=Date.now();return true}
   if(n==='set_session_away'){S.away=(S.away||[]).filter(x=>x!==a.pid);if(a.on)S.away.push(a.pid);return true}}
 // ---- Auto-update: home-screen apps on iPhone keep old copies. Bump APP_VERSION and version.json together on every release.
-const APP_VERSION='2026-12-14g';
+const APP_VERSION='2026-12-17a';
 async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==APP_VERSION){const u=new URL(location.href);if(u.searchParams.get('u')===j.v)return;u.searchParams.set('u',j.v);location.replace(u.toString())}}catch{}}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});addEventListener('pageshow',e=>{if(e.persisted)checkUpdate()});
