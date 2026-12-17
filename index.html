@@ -202,6 +202,7 @@ table.rec th{font-size:13px;color:var(--mute);font-weight:600;border-top:0}table
 .blist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .badge{border:2px solid var(--ball);border-radius:12px;padding:8px 10px;background:color-mix(in srgb,var(--ball) 12%,transparent)}
 .badge b{display:block;font:700 18px "Barlow Condensed",sans-serif}.badge span{display:block;font-size:13px}.badge i{display:block;font-size:12px;color:var(--mute);font-style:normal;margin-top:2px}
+.badge details{margin-top:6px;font-size:13px}.badge summary{cursor:pointer;font-weight:600}.badge ul{margin:4px 0 0;padding-left:18px}.badge li{margin:2px 0}
 .blist.locked .badge{border-color:var(--line);background:transparent;opacity:.65}
 .day{border-top:1px solid var(--line);padding:12px 0}.day:first-child{border-top:0;padding-top:0}
 .dh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.dh h3{margin:0 0 6px}
@@ -399,12 +400,14 @@ const BADGES={
   c1300:{n:'1300 Club',d:()=>'Reached a 1300 rating'},
   c1200:{n:'1200 Club',d:()=>'Reached a 1200 rating'},
   club:{n:'1100 Club',d:()=>'Reached a 1100 rating'},
-  g100:{n:'Centurion',d:()=>'Played 100 games'},
+  g100:{n:'100 Games',d:()=>'Played 100 games'},
   iron:{n:'Iron Man',d:()=>'Played 8+ games in one day'},
   perfect:{n:'Perfect Day',d:()=>'Went 3–0 or better in a day'},
   giant:{n:'Giant Slayer',d:t=>`Won as the underdog with a 35% chance or less (${t.gs}×)`},
   mvp:{n:'Player of the Day',d:t=>`Biggest rating gain of a day (${t.mvp}×)`},
   duo:{n:'Dynamic Duo',d:()=>'Won 5 games with the same partner'},
+  upset:{n:'Upset of the Day',d:t=>`Won the biggest upset of a day (${t.up}×)`},
+  streak10:{n:'On Fire',d:()=>'Won 10 in a row'},
   streak:{n:'Hot Streak',d:(t,s)=>`Won 3+ in a row (best: ${s.best})`},
   social:{n:'Social Butterfly',d:()=>'Partnered with 6+ different people'},
   veteran:{n:'Veteran',d:t=>`Played on 20+ days (${t.days.size} so far)`},
@@ -500,7 +503,7 @@ function compute(){
     if(payT)ev.push({t:payT,o:2,pay:d})}
   ev.sort((a,b)=>(a.t-b.t)||(a.o-b.o));
   const days={},dayOrder=[],trk={},badges={},INACT=10;
-  const T=id=>trk[id]||(trk[id]={days:new Set(),ls:0,partners:new Set(),pw:{},gs:0,cb:0,mvp:0,games:0,lastDay:null});
+  const T=id=>trk[id]||(trk[id]={days:new Set(),ls:0,partners:new Set(),pw:{},gs:0,gsg:[],cb:0,mvp:0,up:0,games:0,lastDay:null});
   const earn=(id,k,dk)=>{const b=badges[id]||(badges[id]={});if(!b[k]){b[k]=dk;(days[dk].newBadges||(days[dk].newBadges=[])).push([id,k])}};
   const hist={},part={},opp={},add=(o,a,b,win)=>{const x=(o[a]||(o[a]={}));const y=x[b]||(x[b]={w:0,l:0});win?y.w++:y.l++};
   const S=id=>st[id]||(st[id]={r:START,w:0,l:0,s:0,best:0});
@@ -521,14 +524,14 @@ function compute(){
     for(const id of [...gm.winners,...gm.losers])if(!day.pl[id])day.pl[id]={start:st[id]?.r??START,w:0,l:0,d:0,run:0,best:0};
     const dl=deltas[gm.id]=apply(st,gm.winners,gm.losers,gm.playedAt);
     day.games.push({g:gm,dl});
-    const ew=dl._.ew;
+    const ew=dl._.ew;if(ew<0.5&&(!days[dk].up||ew<days[dk].up.ew))days[dk].up={ew,ids:gm.winners};
     for(const [mine,win] of [[gm.winners,true],[gm.losers,false]])mine.forEach((id,i)=>{
       const pl=day.pl[id],t=T(id),mate=mine[1-i];
       pl.d+=dl[id];pl.end=st[id].r;if(win){pl.w++;pl.run++;pl.best=Math.max(pl.best,pl.run)}else{pl.l++;pl.run=0}
       t.games++;if(!t.days.has(dk)){t.days.add(dk);if(t.days.size===5)earn(id,'regular',dk);if(t.days.size===20)earn(id,'veteran',dk)}
       t.lastDay=dk;
-      if(win){if(ew<=0.35){t.gs++;earn(id,'giant',dk)}t.ls=0;
-        t.pw[mate]=(t.pw[mate]||0)+1;if(t.pw[mate]===5)earn(id,'duo',dk);if(st[id].best>=3)earn(id,'streak',dk)}
+      if(win){if(ew<=0.35){t.gs++;t.gsg.push({g:gm,ew,dk,mate,opp:gm.losers});earn(id,'giant',dk)}t.ls=0;
+        t.pw[mate]=(t.pw[mate]||0)+1;if(t.pw[mate]===5)earn(id,'duo',dk);if(st[id].best>=3)earn(id,'streak',dk);if(st[id].best>=10)earn(id,'streak10',dk)}
       else t.ls++;
       t.partners.add(mate);if(t.partners.size===6)earn(id,'social',dk);
       if(t.games===25)earn(id,'g25',dk);if(t.games===50)earn(id,'g50',dk);if(t.games===100)earn(id,'g100',dk);
@@ -542,7 +545,8 @@ function compute(){
   }
   for(const dk of dayOrder){const day=days[dk];let mvp=null;
     for(const [id,pl] of Object.entries(day.pl)){if(pl.w+pl.l>=8)earn(id,'iron',dk);if(pl.l===0&&pl.w>=3)earn(id,'perfect',dk);if(pl.d>0&&(!mvp||pl.d>day.pl[mvp].d))mvp=id}
-    day.mvp=mvp;if(mvp){T(mvp).mvp++;earn(mvp,'mvp',dk)}}
+    day.mvp=mvp;if(mvp){T(mvp).mvp++;earn(mvp,'mvp',dk)}
+    if(day.up)for(const id of day.up.ids){T(id).up++;earn(id,'upset',dk)}}
   const today=dayKey(Date.now()),lastDay=dayOrder[dayOrder.length-1]||null;
   const inactive=id=>{const t=trk[id];return !!t&&dayDiff(t.lastDay,today)>INACT};
   for(const d of Object.values(tdata))if(!d.seed){d.seed=Object.fromEntries(d.ents.map(x=>[x.pid,S(x.pid).r+d.paid[x.pid]]));d.mult=bonusMults(d.seed);d.over=d.pot>d.T.potCap;d.pot=Math.min(d.pot,d.T.potCap)}
@@ -728,8 +732,8 @@ function renderProfile(id){
     <h3>Rating over time</h3>${h.length?`<div class="chart" id="pchart"></div><div class="axis"><span>First game</span><span>Latest</span></div>`:'<p class="note">The chart appears after the first game.</p>'}
     <h3>Badges</h3>${(()=>{const b=c.badges[id]||{},t=c.trk[id],ks=Object.keys(BADGES);
       const got=ks.filter(k=>b[k]),todo=ks.filter(k=>!b[k]);
-      return `<div class="blist">${got.length?got.map(k=>`<div class="badge"><b>${BADGES[k].n}</b><span>${esc(BADGES[k].d(t,s))}</span><i>Earned ${esc(dayLabel(b[k],{month:'short',day:'numeric'}))}</i></div>`).join(''):'<p class="note">No badges yet. They unlock automatically as games are logged.</p>'}</div>`+
-      (todo.length?`<details><summary>Still to earn (${todo.length})</summary><div class="blist locked">${todo.map(k=>`<div class="badge"><b>${BADGES[k].n}</b><span>${esc(BADGES[k].d(t||{days:new Set(),gs:0,cb:0,mvp:0},s).replace(/ \(.*\)$/,''))}</span></div>`).join('')}</div></details>`:'')})()}
+      return `<div class="blist">${got.length?got.map(k=>`<div class="badge"><b>${BADGES[k].n}</b><span>${esc(BADGES[k].d(t,s))}</span><i>Earned ${esc(dayLabel(b[k],{month:'short',day:'numeric'}))}</i>${k==='giant'&&t?.gsg?.length?`<details><summary>Upset wins (${t.gsg.length})</summary><ul>${[...t.gsg].reverse().map(x=>`<li>${esc(dayLabel(x.dk,{month:'short',day:'numeric'}))}: with ${esc(name(x.mate))} over ${x.opp.map(o=>esc(name(o))).join(' & ')} · ${Math.round(x.ew*100)}% chance</li>`).join('')}</ul></details>`:''}</div>`).join(''):'<p class="note">No badges yet. They unlock automatically as games are logged.</p>'}</div>`+
+      (todo.length?`<details><summary>Still to earn (${todo.length})</summary><div class="blist locked">${todo.map(k=>`<div class="badge"><b>${BADGES[k].n}</b><span>${esc(BADGES[k].d(t||{days:new Set(),gs:0,cb:0,mvp:0,up:0},s).replace(/ \(.*\)$/,''))}</span></div>`).join('')}</div></details>`:'')})()}
     <h3>Partners</h3><div class="tags">${tag('Best partner',bestP)}${tag('Worst partner',worstP)}</div>${table(parts,'Partner')}
     <h3>Head-to-head</h3><div class="tags">${tag('Most wins against',easy)}${tag('Toughest opponent',tough)}</div>${table(opps,'Opponent')}
     ${(()=>{const tr=h.filter(x=>x.tour),ids=[...new Set(tr.map(x=>x.tour.id))];if(!ids.length)return '';
